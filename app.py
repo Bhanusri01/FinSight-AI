@@ -9,6 +9,7 @@ from src.ui.anomaly_dashboard import render_anomaly_dashboard
 from src.ui.dashboard import render_dashboard
 from src.ui.document_research import render_document_research
 from src.ui.evaluation_dashboard import render_evaluation_dashboard
+from src.ui.knowledge_graph import render_knowledge_graph
 from src.ui.research_assistant import render_research_assistant
 from src.ui.sql_analysis import render_sql_analysis
 from src.ui.services import llm_status
@@ -26,6 +27,7 @@ PAGES = (
     "Anomaly Detection",
     "Agent Activity",
     "Evaluation",
+    "Knowledge Graph",
 )
 
 with st.sidebar:
@@ -64,3 +66,5 @@ elif page == "Agent Activity":
     render_agent_monitor()
 elif page == "Evaluation":
     render_evaluation_dashboard()
+elif page == "Knowledge Graph":
+    render_knowledge_graph()

@@ -11,6 +11,9 @@ from src.ui.services import (
     api_key_is_configured, load_anomaly_outputs, load_dashboard_data,
     load_latest_evaluation_report, run_research_question, run_sql_question,
 )
+from src.database.knowledge_graph import build_vendor_knowledge_graph
+from src.database.load_database import DB_PATH
+from src.text_to_sql.schema_inspector import connect_readonly
 from src.text_to_sql.sql_generator import SQLGenerator
 from src.text_to_sql.text_to_sql_pipeline import TextToSQLPipeline
 
@@ -26,7 +29,7 @@ def test_streamlit_application_starts_and_renders_dashboard():
 
 @pytest.mark.parametrize("page", [
     "AI Research Assistant", "Document Research", "SQL Analysis",
-    "Anomaly Detection", "Agent Activity", "Evaluation",
+    "Anomaly Detection", "Agent Activity", "Evaluation", "Knowledge Graph",
 ])
 def test_each_dashboard_page_renders_without_backend_side_effects(page: str):
     app = AppTest.from_file(ROOT / "app.py", default_timeout=30).run()
@@ -76,6 +79,23 @@ def test_anomaly_page_loads_existing_predictions_without_scoring():
     assert len(predictions) == 10_000
     assert "predicted_anomaly" in predictions
     assert metadata["model_version"] == "isolation-forest-v1"
+
+
+def test_vendor_knowledge_graph_uses_existing_database_relationships():
+    connection = connect_readonly(DB_PATH)
+    try:
+        vendor_id = connection.execute(
+            "SELECT vendor_id FROM vendors ORDER BY vendor_id LIMIT 1"
+        ).fetchone()[0]
+    finally:
+        connection.close()
+    graph = build_vendor_knowledge_graph(vendor_id)
+    assert any(node.kind == "vendor" for node in graph.nodes)
+    assert any(node.kind == "category" for node in graph.nodes)
+    transaction_edges = [edge for edge in graph.edges if edge.relationship == "HAS_TRANSACTIONS"]
+    assert transaction_edges
+    assert all(edge.currency in {"INR", "USD", "EUR"} for edge in transaction_edges)
+    assert all(edge.record_count and edge.total_amount is not None for edge in transaction_edges)
 
 
 def test_evaluation_page_loads_latest_generated_report():

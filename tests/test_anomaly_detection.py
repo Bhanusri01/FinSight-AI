@@ -11,7 +11,7 @@ import pytest
 
 from src.database.load_database import DB_PATH
 from src.ml.anomaly_detector import AnomalyDetector
-from src.ml.anomaly_explainer import explain_transaction
+from src.ml.anomaly_explainer import anomaly_feature_evidence, explain_transaction
 from src.ml.data_access import read_transactions
 from src.ml.evaluation import evaluate_isolation_forest, evaluate_predictions
 from src.ml.feature_engineering import TransactionFeatureEngineer
@@ -164,6 +164,20 @@ def test_anomaly_explanation_uses_actual_comparisons_and_cautious_language() -> 
     assert "training-period median" in message
     assert "not a finding of fraud" in message
     assert "did not flag" in explain_transaction({}, {}, False)
+
+
+def test_anomaly_interpretability_returns_observed_context_not_attribution() -> None:
+    evidence = anomaly_feature_evidence({
+        "transaction_id": "T-SYN-1", "predicted_anomaly": True, "anomaly_score": 0.68,
+        "amount": 300.0, "currency": "INR", "vendor_history_median_amount": 100.0,
+        "overall_training_median_amount": 125.0, "vendor_history_transaction_count": 9,
+        "vendor_robust_amount_deviation": 3.5, "global_robust_amount_deviation": 2.1,
+        "transaction_type": "OUTFLOW", "status": "COMPLETED",
+    })
+    assert evidence["amount_multiple_of_vendor_median"] == 3.0
+    assert evidence["vendor_robust_amount_deviation"] == 3.5
+    assert evidence["score_is_probability"] is False
+    assert evidence["potential_anomaly"] is True
 
 
 def test_database_access_omits_label_unless_requested() -> None:

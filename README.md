@@ -10,10 +10,12 @@ Financial questions often need evidence from more than one source: structured le
 
 ## Capabilities
 
-- Seven Streamlit workspaces: Overview, AI Research Assistant, Document Research, SQL Analysis, Anomaly Detection, Agent Activity, and Evaluation.
+- Eight Streamlit workspaces: Overview, AI Research Assistant, Document Research, SQL Analysis, Anomaly Detection, Agent Activity, Evaluation, and Knowledge Graph.
 - Page-aware PDF ingestion, MiniLM embeddings, persisted Chroma search, and optional Gemini or OpenAI answer generation.
 - Natural-language SQL generation followed by SQLGlot policy validation and bounded, read-only SQLite execution.
 - A saved Isolation Forest pipeline with transaction explanations and an explicitly chronological holdout evaluation.
+- A read-only financial knowledge graph mapping vendors to ledger categories, transaction groups, and payment states.
+- Anomaly interpretability details showing observed baselines and score context without claiming causal feature attribution.
 - LangGraph routing, specialist agents, evidence verification, failure reporting, and execution traces.
 - Deterministic and mocked evaluation for retrieval, SQL execution, graph behavior, model diagnostics, and safety checks.
 
@@ -25,6 +27,8 @@ flowchart LR
     G --> D[Document agent]
     G --> S[SQL agent]
     G --> M[Anomaly agent]
+    U --> KG[Knowledge graph view]
+    KG --> DB
     D --> R[RAG retriever and answer pipeline]
     R --> C[Chroma vector index]
     R --> L[Shared Gemini or OpenAI provider]
@@ -34,6 +38,7 @@ flowchart LR
     X --> DB[(Synthetic financial database)]
     M --> ML[Saved Isolation Forest]
     DB --> ML
+    ML --> IE[Observed feature evidence]
     D --> Q[Evidence verification]
     X --> Q
     ML --> Q
@@ -79,6 +84,12 @@ The Text-to-SQL component supplies the live SQLite schema to the selected provid
 ### Anomaly screening
 
 The Isolation Forest uses features derived from amount, vendor history, date, and transaction categories. The synthetic `is_anomaly` label is excluded from operational features. The labels represent injected high-amount examples only and do not represent confirmed fraud. On the chronological 2026 holdout, reported precision is **0.0149** and recall is **1.00**; the current threshold flags many normal transactions. Treat results as a broad screening signal requiring human review.
+
+The anomaly page includes a local interpretability panel for selected flags. It shows the observed amount, vendor training median, amount-to-median ratio, robust vendor/global deviations, and saved model score context. These fields help reviewers inspect unusual records; they are not formal SHAP values, causal explanations, or calibrated risk probabilities.
+
+### Financial knowledge graph
+
+The Knowledge Graph workspace builds a read-only vendor-centered graph from SQLite relationships: vendor-to-category, vendor-to-transaction aggregates (kept separate by type, currency, and status), and vendor-to-payment-status aggregates. It displays observed counts and sums from existing records. It does not infer hidden relationships, causal links, or facts beyond the ledger.
 
 ### Synthetic financial dataset
 
@@ -221,6 +232,8 @@ Recommended source-controlled content:
 ## Limitations and next steps
 
 - Only one small RBI document and a six-question retrieval relevance set are included; retrieval misses some labeled questions.
+- The knowledge graph is a compact view of existing relational links, not a curated ontology or graph-reasoning system.
+- Anomaly interpretability shows measured baselines and feature context; it is not a formal per-feature explanation of the Isolation Forest decision.
 - Citation provenance and numeric checks do not establish full semantic entailment of every generated sentence.
 - SQL evaluation checks mocked authored queries, not live LLM interpretation quality.
 - The anomaly model has poor holdout precision and flags are not fraud determinations.

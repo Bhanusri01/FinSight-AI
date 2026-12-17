@@ -8,6 +8,7 @@ import streamlit as st
 
 from src.ui.components import metric_row, page_header
 from src.ui.services import load_anomaly_outputs
+from src.ml.anomaly_explainer import anomaly_feature_evidence
 
 
 def render_anomaly_dashboard() -> None:
@@ -106,6 +107,48 @@ def render_anomaly_dashboard() -> None:
                  "currency", "predicted_anomaly", "anomaly_score", "explanation"]
     shown = [column for column in preferred if column in filtered.columns]
     st.dataframe(filtered[shown], hide_index=True, use_container_width=True)
+    flagged_details = filtered.loc[filtered.predicted_anomaly.astype(bool)].copy()
+    if not flagged_details.empty:
+        st.subheader("Interpretability · observed feature evidence")
+        st.caption("These are recorded model inputs and baseline comparisons, not causal feature attributions. The score is not a probability.")
+        ranked = flagged_details.sort_values("anomaly_score", ascending=False)
+        transaction_ids = ranked.transaction_id.astype(str).tolist()
+        selected_transaction = st.selectbox(
+            "Inspect a flagged transaction", transaction_ids,
+            format_func=lambda value: _transaction_label(ranked, value),
+            key="anomaly_interpretability_transaction",
+        )
+        record = ranked.loc[ranked.transaction_id.astype(str) == selected_transaction].iloc[0]
+        details = anomaly_feature_evidence(record.to_dict())
+        if record.get("explanation"):
+            st.info(str(record["explanation"]))
+        evidence_rows = [
+            ("Anomaly score (not probability)", details["anomaly_score"]),
+            ("Observed amount", _with_currency(details["amount"], details["currency"])),
+            ("Vendor training median", _with_currency(details["vendor_history_median_amount"], details["currency"])),
+            ("Amount / vendor median", _format_ratio(details["amount_multiple_of_vendor_median"])),
+            ("Vendor robust deviation", details["vendor_robust_amount_deviation"]),
+            ("Global robust deviation", details["global_robust_amount_deviation"]),
+            ("Vendor history rows", details["vendor_history_transaction_count"]),
+            ("Transaction type / status", f"{details['transaction_type']} / {details['status']}"),
+        ]
+        st.dataframe(pd.DataFrame(evidence_rows, columns=["Observed field", "Value"]),
+                     hide_index=True, use_container_width=True)
     st.markdown("**Model configuration**")
     st.json({key: value for key, value in conf.items() if key != "feature_columns"})
     st.caption("Predictions are loaded from the saved output file. The UI never retrains or rescales on page refresh.")
+
+
+def _transaction_label(rows: pd.DataFrame, transaction_id: str) -> str:
+    row = rows.loc[rows.transaction_id.astype(str) == transaction_id].iloc[0]
+    return f"{transaction_id} · {row['vendor_id']} · score {float(row['anomaly_score']):.4f}"
+
+
+def _with_currency(value: float | None, currency: str | None) -> str:
+    if value is None:
+        return "Unavailable"
+    return f"{value:,.2f} {currency or 'dataset units'}"
+
+
+def _format_ratio(value: float | None) -> str:
+    return f"{value:.2f}×" if value is not None else "Unavailable"

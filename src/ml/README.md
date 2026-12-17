@@ -45,6 +45,8 @@ The ranking separates the injected high-value labels well, while the automatic p
 
 Each output row contains transaction details, `predicted_anomaly`, `anomaly_score`, vendor/global training context, an explanation, and model version. Explanations cite observed amount and baseline comparisons where available. They describe model signals and explicitly do not state that a transaction is fraudulent.
 
+The Anomaly Detection page exposes these observed values for a selected flagged row: amount, vendor training median, amount-to-median ratio, robust vendor/global deviations, and score context. These are descriptive evidence from the saved prediction, not causal attributions, SHAP values, or calibrated risk probabilities.
+
 The command writes:
 
 - `data/models/isolation_forest_pipeline.joblib`
