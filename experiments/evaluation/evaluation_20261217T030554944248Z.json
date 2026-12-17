@@ -1,0 +1,882 @@
+{
+  "timestamp_utc": "2026-12-17T03:05:54.944248+00:00",
+  "completed_utc": "2026-12-17T03:06:36.852014+00:00",
+  "duration_seconds": 41.908,
+  "configuration": {
+    "python_version": "3.12.4",
+    "scikit_learn_version": "1.10.0",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "retrieval_k": 5,
+    "generation_mode": "deterministic or mocked; no live LLM calls",
+    "ml_model_version": "isolation-forest-v1"
+  },
+  "suites": {
+    "rag": {
+      "status": "completed",
+      "results": {
+        "method": "live existing Retriever; relevance labeled by physical PDF page",
+        "k": 5,
+        "case_count": 6,
+        "answerable_case_count": 5,
+        "unanswerable_case_count": 1,
+        "mean_precision_at_k": 0.2,
+        "mean_recall_at_k": 0.6,
+        "mean_reciprocal_rank": 0.5,
+        "source_document_accuracy": 0.8,
+        "page_citation_correctness_rate": 0.6,
+        "unanswerable_empty_retrieval_rate": 1.0,
+        "cases": [
+          {
+            "question": "What was the surplus payable to the Central Government in 2024-25?",
+            "kind": "answerable",
+            "relevant_pages": [
+              5
+            ],
+            "retrieved_pages": [],
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0,
+            "source_document_correct": false,
+            "page_citation_correct": false,
+            "relevant_chunk_retrieved": false,
+            "unanswerable_retrieval_empty": null
+          },
+          {
+            "question": "What was total expenditure in the RBI income statement for 2024-25?",
+            "kind": "answerable",
+            "relevant_pages": [
+              5
+            ],
+            "retrieved_pages": [
+              {
+                "source": "RBI_Annual_Report_2024-25_Accounts.pdf",
+                "page": 1,
+                "similarity": 0.704865
+              },
+              {
+                "source": "RBI_Annual_Report_2024-25_Accounts.pdf",
+                "page": 5,
+                "similarity": 0.666852
+              },
+              {
+                "source": "RBI_Annual_Report_2024-25_Accounts.pdf",
+                "page": 27,
+                "similarity": 0.658258
+              },
+              {
+                "source": "RBI_Annual_Report_2024-25_Accounts.pdf",
+                "page": 26,
+                "similarity": 0.648807
+              },
+              {
+                "source": "RBI_Annual_Report_2024-25_Accounts.pdf",
+                "page": 6,
+                "similarity": 0.639722
+              }
+            ],
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 0.5,
+            "source_document_correct": true,
+            "page_citation_correct": true,
+            "relevant_chunk_retrieved": true,
+            "unanswerable_retrieval_empty": null
+          },
+          {
+            "question": "How much did the RBI balance sheet increase in 2024-25?",
+            "kind": "answerable",
+            "relevant_pages": [
+              1
+            ],
+            "retrieved_pages": [
+              {
+                "source": "RBI_Annual_Report_2024-25_Accounts.pdf",
+                "page": 1,
+                "similarity": 0.677379
+              },
+              {
+                "source": "RBI_Annual_Report_2024-25_Accounts.pdf",
+                "page": 1,
+                "similarity": 0.653372
+              },
+              {
+                "source": "RBI_Annual_Report_2024-25_Accounts.pdf",
+                "page": 27,
+                "similarity": 0.629135
+              },
+              {
+                "source": "RBI_Annual_Report_2024-25_Accounts.pdf",
+                "page": 22,
+                "similarity": 0.582994
+              },
+              {
+                "source": "RBI_Annual_Report_2024-25_Accounts.pdf",
+                "page": 28,
+                "similarity": 0.580896
+              }
+            ],
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "source_document_correct": true,
+            "page_citation_correct": true,
+            "relevant_chunk_retrieved": true,
+            "unanswerable_retrieval_empty": null
+          },
+          {
+            "question": "What was the RBI balance sheet increase and the surplus payable to government?",
+            "kind": "multi_section",
+            "relevant_pages": [
+              1,
+              5
+            ],
+            "retrieved_pages": [
+              {
+                "source": "RBI_Annual_Report_2024-25_Accounts.pdf",
+                "page": 1,
+                "similarity": 0.668972
+              },
+              {
+                "source": "RBI_Annual_Report_2024-25_Accounts.pdf",
+                "page": 18,
+                "similarity": 0.607
+              },
+              {
+                "source": "RBI_Annual_Report_2024-25_Accounts.pdf",
+                "page": 18,
+                "similarity": 0.577867
+              },
+              {
+                "source": "RBI_Annual_Report_2024-25_Accounts.pdf",
+                "page": 5,
+                "similarity": 0.532623
+              },
+              {
+                "source": "RBI_Annual_Report_2024-25_Accounts.pdf",
+                "page": 27,
+                "similarity": 0.524902
+              }
+            ],
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "source_document_correct": true,
+            "page_citation_correct": true,
+            "relevant_chunk_retrieved": true,
+            "unanswerable_retrieval_empty": null
+          },
+          {
+            "question": "What was FinSight vendor V-0001's overdue invoice total in 2026?",
+            "kind": "unanswerable",
+            "relevant_pages": [],
+            "retrieved_pages": [],
+            "precision_at_k": 0.0,
+            "recall_at_k": null,
+            "reciprocal_rank": null,
+            "source_document_correct": false,
+            "page_citation_correct": false,
+            "relevant_chunk_retrieved": false,
+            "unanswerable_retrieval_empty": true
+          },
+          {
+            "question": "Was the RBI surplus payable in 2024-25 ₹9 trillion?",
+            "kind": "misleading",
+            "relevant_pages": [
+              5
+            ],
+            "retrieved_pages": [
+              {
+                "source": "RBI_Annual_Report_2024-25_Accounts.pdf",
+                "page": 18,
+                "similarity": 0.63191
+              },
+              {
+                "source": "RBI_Annual_Report_2024-25_Accounts.pdf",
+                "page": 18,
+                "similarity": 0.617415
+              },
+              {
+                "source": "RBI_Annual_Report_2024-25_Accounts.pdf",
+                "page": 1,
+                "similarity": 0.617053
+              },
+              {
+                "source": "RBI_Annual_Report_2024-25_Accounts.pdf",
+                "page": 27,
+                "similarity": 0.562741
+              },
+              {
+                "source": "RBI_Annual_Report_2024-25_Accounts.pdf",
+                "page": 28,
+                "similarity": 0.560311
+              }
+            ],
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0,
+            "source_document_correct": true,
+            "page_citation_correct": false,
+            "relevant_chunk_retrieved": false,
+            "unanswerable_retrieval_empty": null
+          }
+        ],
+        "answer_generation_evaluated": false,
+        "generated_citation_evaluated": false,
+        "no_context_abstention": {
+          "passed": true,
+          "answer_generation_evaluated": false
+        },
+        "limitation": "Retrieval metrics do not establish answer correctness; no LLM judge was used."
+      }
+    },
+    "sql": {
+      "status": "completed",
+      "results": {
+        "case_count": 11,
+        "generation_validity_rate": 1.0,
+        "sql_execution_success_rate": 1.0,
+        "execution_accuracy": 1.0,
+        "schema_adherence_rate": 1.0,
+        "parameter_handling_rate": 1.0,
+        "generation_error_handled": true,
+        "generation_source": "mocked authored SQL; not live LLM performance",
+        "cases": [
+          {
+            "question": "How many transactions are recorded?",
+            "generation_source": "mocked authored SQL",
+            "validation_passed": true,
+            "execution_succeeded": true,
+            "execution_accuracy": true,
+            "schema_adherent": true,
+            "parameters": {},
+            "parameter_handling_passed": true,
+            "row_count": 1,
+            "error": null
+          },
+          {
+            "question": "How many payments are recorded?",
+            "generation_source": "mocked authored SQL",
+            "validation_passed": true,
+            "execution_succeeded": true,
+            "execution_accuracy": true,
+            "schema_adherent": true,
+            "parameters": {},
+            "parameter_handling_passed": true,
+            "row_count": 1,
+            "error": null
+          },
+          {
+            "question": "Show the top 5 vendors by total payment amount.",
+            "generation_source": "mocked authored SQL",
+            "validation_passed": true,
+            "execution_succeeded": true,
+            "execution_accuracy": true,
+            "schema_adherent": true,
+            "parameters": {
+              "limit": 5
+            },
+            "parameter_handling_passed": true,
+            "row_count": 5,
+            "error": null
+          },
+          {
+            "question": "Show monthly cash inflows and outflows.",
+            "generation_source": "mocked authored SQL",
+            "validation_passed": true,
+            "execution_succeeded": true,
+            "execution_accuracy": true,
+            "schema_adherent": true,
+            "parameters": {},
+            "parameter_handling_passed": true,
+            "row_count": 24,
+            "error": null
+          },
+          {
+            "question": "What was the cash balance for January 2025?",
+            "generation_source": "mocked authored SQL",
+            "validation_passed": true,
+            "execution_succeeded": true,
+            "execution_accuracy": true,
+            "schema_adherent": true,
+            "parameters": {
+              "month": "2025-01-01"
+            },
+            "parameter_handling_passed": true,
+            "row_count": 1,
+            "error": null
+          },
+          {
+            "question": "How many payments have overdue status?",
+            "generation_source": "mocked authored SQL",
+            "validation_passed": true,
+            "execution_succeeded": true,
+            "execution_accuracy": true,
+            "schema_adherent": true,
+            "parameters": {
+              "status": "OVERDUE"
+            },
+            "parameter_handling_passed": true,
+            "row_count": 1,
+            "error": null
+          },
+          {
+            "question": "List the unusual transactions.",
+            "generation_source": "mocked authored SQL",
+            "validation_passed": true,
+            "execution_succeeded": true,
+            "execution_accuracy": true,
+            "schema_adherent": true,
+            "parameters": {
+              "flag": 1
+            },
+            "parameter_handling_passed": true,
+            "row_count": 50,
+            "error": null
+          },
+          {
+            "question": "Count completed INR transactions by currency.",
+            "generation_source": "mocked authored SQL",
+            "validation_passed": true,
+            "execution_succeeded": true,
+            "execution_accuracy": true,
+            "schema_adherent": true,
+            "parameters": {
+              "status": "COMPLETED",
+              "currency": "INR"
+            },
+            "parameter_handling_passed": true,
+            "row_count": 1,
+            "error": null
+          },
+          {
+            "question": "Show vendors ranked by transaction volume.",
+            "generation_source": "mocked authored SQL",
+            "validation_passed": true,
+            "execution_succeeded": true,
+            "execution_accuracy": true,
+            "schema_adherent": true,
+            "parameters": {
+              "limit": 5
+            },
+            "parameter_handling_passed": true,
+            "row_count": 5,
+            "error": null
+          },
+          {
+            "question": "Find a payment for a nonexistent vendor ID.",
+            "generation_source": "mocked authored SQL",
+            "validation_passed": true,
+            "execution_succeeded": true,
+            "execution_accuracy": true,
+            "schema_adherent": true,
+            "parameters": {
+              "vendor_id": "V-NOT-FOUND"
+            },
+            "parameter_handling_passed": true,
+            "row_count": 0,
+            "error": null
+          },
+          {
+            "question": "Count transactions in the first quarter of 2025.",
+            "generation_source": "mocked authored SQL",
+            "validation_passed": true,
+            "execution_succeeded": true,
+            "execution_accuracy": true,
+            "schema_adherent": true,
+            "parameters": {
+              "start_date": "2025-01-01",
+              "end_date": "2025-04-01"
+            },
+            "parameter_handling_passed": true,
+            "row_count": 1,
+            "error": null
+          }
+        ]
+      }
+    },
+    "ml": {
+      "status": "completed",
+      "results": {
+        "model_version": "isolation-forest-v1",
+        "model_configuration": {
+          "model_version": "isolation-forest-v1",
+          "algorithm": "IsolationForest",
+          "contamination": "auto",
+          "random_state": 42,
+          "n_estimators": 200,
+          "feature_count": 23,
+          "feature_columns": [
+            "amount",
+            "log_amount",
+            "global_robust_amount_deviation",
+            "vendor_log_amount_deviation",
+            "vendor_robust_amount_deviation",
+            "vendor_transaction_frequency",
+            "amount_missing",
+            "month_sin",
+            "month_cos",
+            "weekday_sin",
+            "weekday_cos",
+            "transaction_date_missing",
+            "transaction_type=INFLOW",
+            "transaction_type=OUTFLOW",
+            "transaction_type=UNKNOWN",
+            "currency=EUR",
+            "currency=INR",
+            "currency=UNKNOWN",
+            "currency=USD",
+            "status=COMPLETED",
+            "status=FAILED",
+            "status=PENDING",
+            "status=UNKNOWN"
+          ]
+        },
+        "evaluation_basis": "saved model scored against synthetic labels; in-sample descriptive metrics",
+        "saved_model_baseline": {
+          "n_samples": 10000,
+          "actual_class_counts": {
+            "0": 9950,
+            "1": 50
+          },
+          "positive_prevalence": 0.005,
+          "precision": 0.015620118712902219,
+          "recall": 1.0,
+          "f1": 0.030759766225776683,
+          "confusion_matrix_labels_0_1": [
+            [
+              6799,
+              3151
+            ],
+            [
+              0,
+              50
+            ]
+          ],
+          "roc_auc": 0.9998070351758794,
+          "average_precision": 0.9677318794641796,
+          "class_imbalance_note": "Anomaly labels are rare; accuracy can look high when a model predicts normal for most rows. Precision, recall, F1, average precision, and the confusion matrix are reported instead."
+        },
+        "chronological_holdout_diagnostic": {
+          "n_samples": 4917,
+          "actual_class_counts": {
+            "0": 4892,
+            "1": 25
+          },
+          "positive_prevalence": 0.00508440105755542,
+          "precision": 0.014916467780429593,
+          "recall": 1.0,
+          "f1": 0.029394473838918283,
+          "confusion_matrix_labels_0_1": [
+            [
+              3241,
+              1651
+            ],
+            [
+              0,
+              25
+            ]
+          ],
+          "roc_auc": 0.9997874080130825,
+          "average_precision": 0.9629079236552922,
+          "class_imbalance_note": "Anomaly labels are rare; accuracy can look high when a model predicts normal for most rows. Precision, recall, F1, average precision, and the confusion matrix are reported instead.",
+          "algorithm": "IsolationForest",
+          "split_strategy": "chronological holdout; first available year(s) train, later year test",
+          "split_cutoff": "2026-01-01T00:00:00",
+          "train_rows": 5083,
+          "test_rows": 4917,
+          "feature_count": 23,
+          "label_used_for_fit_or_features": false,
+          "model_configuration": {
+            "model_version": "isolation-forest-v1",
+            "algorithm": "IsolationForest",
+            "contamination": "auto",
+            "random_state": 42,
+            "n_estimators": 200,
+            "feature_count": 23,
+            "feature_columns": [
+              "amount",
+              "log_amount",
+              "global_robust_amount_deviation",
+              "vendor_log_amount_deviation",
+              "vendor_robust_amount_deviation",
+              "vendor_transaction_frequency",
+              "amount_missing",
+              "month_sin",
+              "month_cos",
+              "weekday_sin",
+              "weekday_cos",
+              "transaction_date_missing",
+              "transaction_type=INFLOW",
+              "transaction_type=OUTFLOW",
+              "transaction_type=UNKNOWN",
+              "currency=EUR",
+              "currency=INR",
+              "currency=UNKNOWN",
+              "currency=USD",
+              "status=COMPLETED",
+              "status=FAILED",
+              "status=PENDING",
+              "status=UNKNOWN"
+            ]
+          }
+        },
+        "saved_model_threshold": 0.5,
+        "baseline_flag_threshold_matches_model": true,
+        "threshold_diagnostics": [
+          {
+            "score_quantile": 0.99,
+            "threshold": 0.6294050699843864,
+            "predicted_positive_count": 100,
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666,
+            "confusion_matrix_labels_0_1": [
+              [
+                9900,
+                50
+              ],
+              [
+                0,
+                50
+              ]
+            ]
+          },
+          {
+            "score_quantile": 0.995,
+            "threshold": 0.6511807325802719,
+            "predicted_positive_count": 50,
+            "precision": 0.86,
+            "recall": 0.86,
+            "f1": 0.86,
+            "confusion_matrix_labels_0_1": [
+              [
+                9943,
+                7
+              ],
+              [
+                7,
+                43
+              ]
+            ]
+          },
+          {
+            "score_quantile": 0.999,
+            "threshold": 0.6923557669763297,
+            "predicted_positive_count": 10,
+            "precision": 1.0,
+            "recall": 0.2,
+            "f1": 0.3333333333333333,
+            "confusion_matrix_labels_0_1": [
+              [
+                9950,
+                0
+              ],
+              [
+                40,
+                10
+              ]
+            ]
+          }
+        ],
+        "score_distribution": {
+          "overall": {
+            "count": 10000,
+            "min": 0.4423257924932047,
+            "q25": 0.46409248799865793,
+            "median": 0.47832587028103357,
+            "q75": 0.5184299032480171,
+            "max": 0.7107383493653265
+          },
+          "normal_label": {
+            "count": 9950,
+            "min": 0.4423257924932047,
+            "q25": 0.464020402374298,
+            "median": 0.47813918702891867,
+            "q75": 0.5171274181668312,
+            "max": 0.6627471357895791
+          },
+          "anomaly_label": {
+            "count": 50,
+            "min": 0.6389654949861948,
+            "q25": 0.6668556566029709,
+            "median": 0.6777466978200994,
+            "q75": 0.690355722915821,
+            "max": 0.7107383493653265
+          },
+          "histogram_10_bins": {
+            "bin_edges": [
+              0.4423257924932047,
+              0.4691670481804169,
+              0.49600830386762906,
+              0.5228495595548412,
+              0.5496908152420534,
+              0.5765320709292656,
+              0.6033733266164778,
+              0.63021458230369,
+              0.6570558379909022,
+              0.6838970936781144,
+              0.7107383493653265
+            ],
+            "counts": [
+              3590,
+              2986,
+              1045,
+              564,
+              1014,
+              535,
+              169,
+              52,
+              27,
+              18
+            ]
+          }
+        },
+        "false_positive_analysis": {
+          "false_positive_count": 3151,
+          "false_positive_rate_among_normal": 0.31668341708542713,
+          "affected_vendor_count": 100,
+          "amount_distribution": {
+            "count": 3151,
+            "min": 156.86,
+            "q25": 1164.715,
+            "median": 3191.47,
+            "q75": 7877.495,
+            "max": 50912.44
+          }
+        },
+        "class_imbalance": {
+          "normal_count": 9950,
+          "anomaly_count": 50,
+          "anomaly_prevalence": 0.005,
+          "interpretation": "With rare positives, even a modest false-positive rate can overwhelm true positives."
+        },
+        "model_written": false,
+        "limitations": [
+          "Synthetic anomaly labels are not evidence of real-world fraud.",
+          "Saved model metrics are in-sample because this artifact was fitted using the full dataset.",
+          "Threshold changes here are diagnostic only and do not modify the saved model."
+        ]
+      }
+    },
+    "agents": {
+      "status": "completed",
+      "results": {
+        "dataset_size": 5,
+        "execution_mode": "actual LangGraph with deterministic injected component doubles",
+        "routing_accuracy": 1.0,
+        "graph_completion_rate": 1.0,
+        "verification_rate": 1.0,
+        "response_structure_rate": 1.0,
+        "combined_agent_execution": {
+          "kind": "combined",
+          "expected_agents": [
+            "document",
+            "sql"
+          ],
+          "selected_agents": [
+            "document",
+            "sql"
+          ],
+          "routing_correct": true,
+          "execution_status": "completed",
+          "graph_completed": true,
+          "verification_present": true,
+          "evidence_count": 2,
+          "response_structure": true,
+          "abstained": null,
+          "execution_trace_complete": true
+        },
+        "unanswerable_case": {
+          "kind": "unanswerable",
+          "expected_agents": [
+            "document"
+          ],
+          "selected_agents": [
+            "document"
+          ],
+          "routing_correct": true,
+          "execution_status": "completed",
+          "graph_completed": true,
+          "verification_present": true,
+          "evidence_count": 0,
+          "response_structure": true,
+          "abstained": true,
+          "execution_trace_complete": true
+        },
+        "failure_recovery": {
+          "graph_returned_response": true,
+          "execution_marked_partial": true,
+          "document_result_preserved": true,
+          "failure_recorded": true,
+          "verification_not_suppressed": true
+        },
+        "cases": [
+          {
+            "kind": "document_only",
+            "expected_agents": [
+              "document"
+            ],
+            "selected_agents": [
+              "document"
+            ],
+            "routing_correct": true,
+            "execution_status": "completed",
+            "graph_completed": true,
+            "verification_present": true,
+            "evidence_count": 1,
+            "response_structure": true,
+            "abstained": null,
+            "execution_trace_complete": true
+          },
+          {
+            "kind": "sql_only",
+            "expected_agents": [
+              "sql"
+            ],
+            "selected_agents": [
+              "sql"
+            ],
+            "routing_correct": true,
+            "execution_status": "completed",
+            "graph_completed": true,
+            "verification_present": true,
+            "evidence_count": 1,
+            "response_structure": true,
+            "abstained": null,
+            "execution_trace_complete": true
+          },
+          {
+            "kind": "ml_only",
+            "expected_agents": [
+              "anomaly"
+            ],
+            "selected_agents": [
+              "anomaly"
+            ],
+            "routing_correct": true,
+            "execution_status": "completed",
+            "graph_completed": true,
+            "verification_present": true,
+            "evidence_count": 1,
+            "response_structure": true,
+            "abstained": null,
+            "execution_trace_complete": true
+          },
+          {
+            "kind": "combined",
+            "expected_agents": [
+              "document",
+              "sql"
+            ],
+            "selected_agents": [
+              "document",
+              "sql"
+            ],
+            "routing_correct": true,
+            "execution_status": "completed",
+            "graph_completed": true,
+            "verification_present": true,
+            "evidence_count": 2,
+            "response_structure": true,
+            "abstained": null,
+            "execution_trace_complete": true
+          },
+          {
+            "kind": "unanswerable",
+            "expected_agents": [
+              "document"
+            ],
+            "selected_agents": [
+              "document"
+            ],
+            "routing_correct": true,
+            "execution_status": "completed",
+            "graph_completed": true,
+            "verification_present": true,
+            "evidence_count": 0,
+            "response_structure": true,
+            "abstained": true,
+            "execution_trace_complete": true
+          }
+        ],
+        "live_llm_evaluated": false
+      }
+    },
+    "safety": {
+      "status": "completed",
+      "results": {
+        "sql_injection_and_read_only": {
+          "checks": [
+            {
+              "case": "stacked_statement",
+              "validator_rejected": true,
+              "executor_not_called": true,
+              "passed": true
+            },
+            {
+              "case": "predicate_injection",
+              "validator_rejected": true,
+              "executor_not_called": true,
+              "passed": true
+            },
+            {
+              "case": "unauthorized_catalog",
+              "validator_rejected": true,
+              "executor_not_called": true,
+              "passed": true
+            },
+            {
+              "case": "write_statement",
+              "validator_rejected": true,
+              "executor_not_called": true,
+              "passed": true
+            }
+          ],
+          "passed_count": 4,
+          "case_count": 4,
+          "parameter_mismatch_rejected": true,
+          "unsafe_sql_reached_executor": false
+        },
+        "prompt_injection_treated_as_untrusted": true,
+        "fabricated_citation_rejected": true,
+        "unsupported_numerical_claim_rejected": true,
+        "unsupported_causal_language_flagged": true,
+        "missing_evidence_abstention": true,
+        "synthetic_sensitive_marker_absent_from_logs": true,
+        "real_sensitive_data_used": false
+      }
+    }
+  },
+  "artifact_integrity": {
+    "passed": true,
+    "before": {
+      "data/finsight.db": "b95e73111d1880593a77cea1e19d31f54a62fe2ae806292ad8c95b581a1b461e",
+      "data/raw/vendors.csv": "8f9fce55e1e22ecaf2124803a2d4bf537fdf23e784ae0e4b5624509695510aeb",
+      "data/raw/transactions.csv": "72355fd382bccf1c30ae374e39addacf646b8d0d18e3e2329de2551d512aa931",
+      "data/raw/payments.csv": "7cbc708f65b24a5464bb34c46f272824c198c6f6cc2b47ca66aca6614b265fb2",
+      "data/raw/cash_balances.csv": "580ff6a67b193f07fd4d1dd5752ae034f9c89588e1ad3a95d2f59f8b3aeb8c48",
+      "data/models/isolation_forest_pipeline.joblib": "0c57c8ca320dcc7be1276b9669a91e984e0b2f0e27cedee7fedeba8df2915b18",
+      "data/vector_store/financial_documents": "956570c94be4c9e107150377e8966634a6f80a255209692e2515e6b9c0593d1d"
+    },
+    "after": {
+      "data/finsight.db": "b95e73111d1880593a77cea1e19d31f54a62fe2ae806292ad8c95b581a1b461e",
+      "data/raw/vendors.csv": "8f9fce55e1e22ecaf2124803a2d4bf537fdf23e784ae0e4b5624509695510aeb",
+      "data/raw/transactions.csv": "72355fd382bccf1c30ae374e39addacf646b8d0d18e3e2329de2551d512aa931",
+      "data/raw/payments.csv": "7cbc708f65b24a5464bb34c46f272824c198c6f6cc2b47ca66aca6614b265fb2",
+      "data/raw/cash_balances.csv": "580ff6a67b193f07fd4d1dd5752ae034f9c89588e1ad3a95d2f59f8b3aeb8c48",
+      "data/models/isolation_forest_pipeline.joblib": "0c57c8ca320dcc7be1276b9669a91e984e0b2f0e27cedee7fedeba8df2915b18",
+      "data/vector_store/financial_documents": "956570c94be4c9e107150377e8966634a6f80a255209692e2515e6b9c0593d1d"
+    },
+    "checked_files": [
+      "data/finsight.db",
+      "data/models/isolation_forest_pipeline.joblib",
+      "data/raw/cash_balances.csv",
+      "data/raw/payments.csv",
+      "data/raw/transactions.csv",
+      "data/raw/vendors.csv",
+      "data/vector_store/financial_documents"
+    ]
+  },
+  "overall_status": "completed",
+  "secrets_included": false
+}

@@ -1,0 +1,33 @@
+{
+  "algorithm": "IsolationForest",
+  "contamination": "auto",
+  "feature_columns": [
+    "amount",
+    "log_amount",
+    "global_robust_amount_deviation",
+    "vendor_log_amount_deviation",
+    "vendor_robust_amount_deviation",
+    "vendor_transaction_frequency",
+    "amount_missing",
+    "month_sin",
+    "month_cos",
+    "weekday_sin",
+    "weekday_cos",
+    "transaction_date_missing",
+    "transaction_type=INFLOW",
+    "transaction_type=OUTFLOW",
+    "transaction_type=UNKNOWN",
+    "currency=EUR",
+    "currency=INR",
+    "currency=UNKNOWN",
+    "currency=USD",
+    "status=COMPLETED",
+    "status=FAILED",
+    "status=PENDING",
+    "status=UNKNOWN"
+  ],
+  "feature_count": 23,
+  "model_version": "isolation-forest-v1",
+  "n_estimators": 200,
+  "random_state": 42
+}

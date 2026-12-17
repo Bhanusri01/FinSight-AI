@@ -1,0 +1,90 @@
+# FinSight Financial Anomaly Detection
+
+This module uses Scikit-learn Isolation Forest to flag transactions whose feature patterns are less typical than the fitted transaction population. A flag means **potential anomaly requiring investigation**, not fraud or wrongdoing.
+
+## Data and feature engineering
+
+`data_access.py` reads the existing `transactions` table through a SQLite read-only connection. It never writes predictions to SQLite. The current inspected transaction columns are `transaction_id`, `vendor_id`, `transaction_date`, `transaction_type`, `amount`, `currency`, `status`, and the generated `is_anomaly` evaluation label.
+
+`TransactionFeatureEngineer` fits all reference statistics on training rows and applies those same baselines to later rows. Model features are:
+
+- `amount` and `log_amount`: raw and skew-reduced transaction value.
+- `global_robust_amount_deviation`: log amount relative to the training population median and MAD-based scale.
+- `vendor_log_amount_deviation` and `vendor_robust_amount_deviation`: deviation from the fitted vendor median and robust scale.
+- `vendor_transaction_frequency`: vendor count relative to the fitted training population size.
+- Cyclical `month_sin`, `month_cos`, `weekday_sin`, and `weekday_cos` when the date column is present.
+- One-hot `transaction_type`, `currency`, and `status` values.
+- `amount_missing` and `transaction_date_missing` indicators.
+
+`transaction_id` is kept for traceability and `vendor_id` is used only to look up fitted baselines; neither becomes a model feature. The existing `is_anomaly` label is omitted from operational reads and feature matrices. It is used only by the separate holdout evaluation. Missing numeric amounts are median-imputed from training rows and flagged with a missingness feature; missing categories become `UNKNOWN`; missing/invalid dates get neutral cyclical values plus an indicator. No unavailable columns are assumed.
+
+## Isolation Forest and scores
+
+The default configuration is 200 trees, `contamination="auto"`, and `random_state=42`. Contamination can be set to a numeric value in `(0, 0.5]`; the default does not prescribe a number of flagged transactions. Training and prediction are separate methods. A higher `anomaly_score` means a less typical sample; the score is the negated Isolation Forest `score_samples` value. The score is relative to the fitted data and is not a probability.
+
+The fitted feature engineer and model are saved together using joblib at `data/models/isolation_forest_pipeline.joblib`. Joblib model files should be treated as trusted local artifacts and must not be loaded from untrusted sources.
+
+## Evaluation method and observed results
+
+The synthetic generator injects 50 unusually high transactions (0.5%) and labels those rows with `is_anomaly=1`. The label is a useful controlled benchmark for detecting high amounts, but it does not represent all real-world anomaly types or verified fraud.
+
+Evaluation uses a chronological split: transactions dated before 2026 train the model and feature baselines; 2026 transactions are held out. Labels are removed before feature fitting. The existing 10,000-row database produced 5,083 training rows and 4,917 held-out rows; the holdout contained 25 labeled anomalies (0.51%). With Isolation Forest `contamination="auto"`, `random_state=42`, and 200 estimators, results were:
+
+| Metric | Result |
+|---|---:|
+| Precision | 0.0149 |
+| Recall | 1.0000 |
+| F1 | 0.0294 |
+| ROC-AUC | 0.9998 |
+| Average precision | 0.9629 |
+| Confusion matrix (true rows 0/1, predicted columns 0/1) | `[[3241, 1651], [0, 25]]` |
+
+The ranking separates the injected high-value labels well, while the automatic prediction threshold flags many normal holdout transactions. The low precision means the current default creates a large investigation queue. Metrics are reported as measured; the threshold was not tuned against labels. Class imbalance makes accuracy misleading, so precision, recall, F1, ranking metrics, and the confusion matrix are emphasized.
+
+## Explanations and outputs
+
+Each output row contains transaction details, `predicted_anomaly`, `anomaly_score`, vendor/global training context, an explanation, and model version. Explanations cite observed amount and baseline comparisons where available. They describe model signals and explicitly do not state that a transaction is fraudulent.
+
+The command writes:
+
+- `data/models/isolation_forest_pipeline.joblib`
+- `experiments/anomaly_detection/transaction_anomaly_predictions.csv`
+- `experiments/anomaly_detection/evaluation_metrics.json`
+- `experiments/anomaly_detection/model_metadata.json`
+- `normal_vs_flagged.png`, `amount_distribution.png`, `anomaly_score_distribution.png`, `anomaly_count_by_vendor.png`, and `score_vs_amount.png`
+
+Source CSVs and SQLite tables remain read-only.
+
+## Run the pipeline
+
+From the project root with the existing virtual environment:
+
+```powershell
+.\venv\Scripts\python.exe -m src.ml.anomaly_pipeline
+```
+
+That trains a reproducible model, scores all stored transactions, runs a separate time-based evaluation, and generates plots. To score with the saved feature/model bundle:
+
+```powershell
+.\venv\Scripts\python.exe -m src.ml.anomaly_pipeline --mode score
+```
+
+Tune model configuration explicitly when appropriate:
+
+```powershell
+.\venv\Scripts\python.exe -m src.ml.anomaly_pipeline --contamination 0.01 --random-state 42 --n-estimators 300
+```
+
+Run all deterministic project tests:
+
+```powershell
+.\venv\Scripts\python.exe -m pytest -q
+```
+
+## Limitations
+
+- Isolation Forest is unsupervised, and its prediction threshold can yield many false positives; the observed auto-contamination precision is low despite strong ranking metrics.
+- Synthetic labels only represent injected high-amount records. They do not establish that a model-found transaction is genuinely suspicious or fraudulent.
+- Amount comparisons are not currency-converted. The synthetic generator samples similar amount scales across currencies; real financial data requires currency normalization or currency-specific baselines.
+- Vendor baselines use the available training period; new vendors fall back to the global training median and scale.
+- Feature explanations summarize deviations but are not causal attributions. Human review and additional operational context are required.

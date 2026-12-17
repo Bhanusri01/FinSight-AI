@@ -1,0 +1,101 @@
+vendor_id,vendor_name,country,category,payment_terms_days
+V0001,"Miller, Monroe and Arroyo",Marshall Islands,Logistics,60
+V0002,Watson Group,Montenegro,Office Supplies,30
+V0003,Jones Group,Bolivia,Office Supplies,60
+V0004,Wilson and Sons,Honduras,Utilities,60
+V0005,Jenkins PLC,Antarctica (the territory South of 60 deg S),Marketing,60
+V0006,"Dixon, Maxwell and Lee",Comoros,Logistics,15
+V0007,Erickson Ltd,Indonesia,Logistics,30
+V0008,Gomez-Barr,Nepal,Logistics,60
+V0009,Payne and Sons,British Virgin Islands,Office Supplies,45
+V0010,Obrien Inc,Slovenia,Utilities,30
+V0011,Tran LLC,Benin,Technology,30
+V0012,"Murray, Ramirez and Hess",Morocco,Logistics,15
+V0013,Carson LLC,Marshall Islands,Marketing,15
+V0014,Schmidt-Robles,Iran,Logistics,15
+V0015,"Jones, Goodman and Reynolds",Uganda,Logistics,60
+V0016,"Johnson, Rivera and Carr",Ecuador,Marketing,30
+V0017,Perez-Schmidt,Georgia,Consulting,15
+V0018,Dickerson LLC,French Polynesia,Office Supplies,30
+V0019,Jones-Thomas,Switzerland,Utilities,30
+V0020,Gardner-Elliott,Ukraine,Technology,15
+V0021,Smith Ltd,Nigeria,Technology,15
+V0022,"Cain, Ryan and Duncan",Macao,Technology,45
+V0023,Petersen-Palmer,Gambia,Technology,45
+V0024,"Johnson, Villanueva and Russell",Antigua and Barbuda,Utilities,60
+V0025,Clark and Sons,Cambodia,Logistics,15
+V0026,"Ramos, Armstrong and Duran",Eritrea,Consulting,30
+V0027,"Smith, Perkins and Gonzalez",Cambodia,Consulting,30
+V0028,Vincent and Sons,Saint Martin,Consulting,30
+V0029,Green-Velez,Burkina Faso,Office Supplies,60
+V0030,"Fuller, Figueroa and Hernandez",Yemen,Marketing,60
+V0031,Jacobs Group,Somalia,Office Supplies,60
+V0032,Jones PLC,Cape Verde,Office Supplies,60
+V0033,Barnett LLC,South Georgia and the South Sandwich Islands,Logistics,30
+V0034,"Owen, Leonard and Chapman",Denmark,Office Supplies,45
+V0035,Mercado LLC,Saint Kitts and Nevis,Technology,60
+V0036,"Strong, Howard and Holmes",Greece,Technology,60
+V0037,Ashley-Zhang,Canada,Consulting,45
+V0038,Quinn-Chavez,Japan,Utilities,60
+V0039,"Williamson, Rivera and Wilson",Niue,Office Supplies,60
+V0040,Richmond PLC,Cape Verde,Logistics,30
+V0041,Hensley-Cook,Saint Vincent and the Grenadines,Logistics,30
+V0042,Simpson and Sons,Qatar,Logistics,30
+V0043,"Sims, Garcia and Baker",Tajikistan,Logistics,60
+V0044,"Brown, Mckenzie and Noble",British Virgin Islands,Consulting,30
+V0045,"Vargas, Ashley and Todd",Czech Republic,Consulting,45
+V0046,"Green, Adams and Bowman",Palau,Office Supplies,30
+V0047,Hawkins-Hamilton,Singapore,Logistics,30
+V0048,Hoffman-Estrada,Congo,Consulting,60
+V0049,Stevens-Barrera,Palestinian Territory,Technology,45
+V0050,Howard PLC,Saint Vincent and the Grenadines,Logistics,60
+V0051,"Silva, Tran and Horton",Romania,Logistics,15
+V0052,"Garcia, Hopkins and Myers",Western Sahara,Logistics,60
+V0053,Butler-David,Turkey,Consulting,30
+V0054,Davis-Garcia,Uruguay,Utilities,30
+V0055,"Simmons, Stephens and Huang",El Salvador,Technology,45
+V0056,Rogers LLC,United States Virgin Islands,Utilities,60
+V0057,"Johnson, Kirby and Gardner",Kuwait,Office Supplies,60
+V0058,Rodriguez-Scott,British Virgin Islands,Technology,60
+V0059,"Freeman, Cortez and Molina",French Southern Territories,Marketing,60
+V0060,"Scott, Smith and Smith",Saint Helena,Logistics,45
+V0061,Turner-Graham,Chile,Office Supplies,30
+V0062,"Watson, Frey and Rivera",Guinea,Office Supplies,15
+V0063,"Taylor, Taylor and Salazar",Dominica,Consulting,30
+V0064,Johnson-Jimenez,Lebanon,Office Supplies,30
+V0065,Compton-Harris,New Zealand,Utilities,45
+V0066,Perry LLC,Cameroon,Consulting,45
+V0067,Jennings LLC,Dominican Republic,Utilities,15
+V0068,Barnes PLC,Micronesia,Consulting,30
+V0069,Brooks Ltd,Romania,Marketing,60
+V0070,Clark PLC,United Arab Emirates,Utilities,45
+V0071,Morris Group,French Guiana,Technology,15
+V0072,Smith-Kline,Burkina Faso,Office Supplies,15
+V0073,Harris and Sons,Ethiopia,Office Supplies,15
+V0074,Short-Welch,Brunei Darussalam,Logistics,60
+V0075,Dorsey Ltd,Algeria,Logistics,60
+V0076,Lewis Group,Senegal,Technology,30
+V0077,"Richards, Hernandez and Kelley",Costa Rica,Utilities,60
+V0078,"Davila, Moore and Rodriguez",Singapore,Utilities,60
+V0079,Harris-Diaz,Germany,Technology,15
+V0080,"Higgins, Crawford and Jackson",Tunisia,Consulting,45
+V0081,"Lee, Robinson and Ryan",Gambia,Consulting,45
+V0082,Lucero-Fowler,Montenegro,Marketing,45
+V0083,Krueger-Graham,North Macedonia,Office Supplies,45
+V0084,Estrada Inc,North Macedonia,Technology,60
+V0085,Pugh Inc,Swaziland,Marketing,15
+V0086,Turner-Valdez,Mongolia,Marketing,60
+V0087,"Medina, Alvarez and Gutierrez",New Zealand,Marketing,30
+V0088,"Wilson, Chan and Morris",Brunei Darussalam,Office Supplies,60
+V0089,Bailey Inc,Niue,Utilities,30
+V0090,"Aguilar, Garcia and Smith",Algeria,Consulting,15
+V0091,Miller-Kane,Georgia,Technology,15
+V0092,"Dennis, Gallagher and Hoover",Ghana,Utilities,45
+V0093,Ponce Group,Maldives,Logistics,30
+V0094,Ramsey and Sons,Netherlands Antilles,Technology,30
+V0095,Morgan and Sons,Martinique,Logistics,60
+V0096,"Holmes, Clay and Mccoy",United States of America,Technology,30
+V0097,Durham-King,Niger,Office Supplies,60
+V0098,"Wilson, Mcmahon and Fletcher",Namibia,Utilities,45
+V0099,Yang LLC,Trinidad and Tobago,Logistics,15
+V0100,"Burnett, Thomas and Morse",Ghana,Logistics,15

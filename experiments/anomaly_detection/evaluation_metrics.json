@@ -1,0 +1,64 @@
+{
+  "actual_class_counts": {
+    "0": 4892,
+    "1": 25
+  },
+  "algorithm": "IsolationForest",
+  "average_precision": 0.9629079236552922,
+  "class_imbalance_note": "Anomaly labels are rare; accuracy can look high when a model predicts normal for most rows. Precision, recall, F1, average precision, and the confusion matrix are reported instead.",
+  "confusion_matrix_labels_0_1": [
+    [
+      3241,
+      1651
+    ],
+    [
+      0,
+      25
+    ]
+  ],
+  "f1": 0.029394473838918283,
+  "feature_count": 23,
+  "label_used_for_fit_or_features": false,
+  "model_configuration": {
+    "algorithm": "IsolationForest",
+    "contamination": "auto",
+    "feature_columns": [
+      "amount",
+      "log_amount",
+      "global_robust_amount_deviation",
+      "vendor_log_amount_deviation",
+      "vendor_robust_amount_deviation",
+      "vendor_transaction_frequency",
+      "amount_missing",
+      "month_sin",
+      "month_cos",
+      "weekday_sin",
+      "weekday_cos",
+      "transaction_date_missing",
+      "transaction_type=INFLOW",
+      "transaction_type=OUTFLOW",
+      "transaction_type=UNKNOWN",
+      "currency=EUR",
+      "currency=INR",
+      "currency=UNKNOWN",
+      "currency=USD",
+      "status=COMPLETED",
+      "status=FAILED",
+      "status=PENDING",
+      "status=UNKNOWN"
+    ],
+    "feature_count": 23,
+    "model_version": "isolation-forest-v1",
+    "n_estimators": 200,
+    "random_state": 42
+  },
+  "n_samples": 4917,
+  "positive_prevalence": 0.00508440105755542,
+  "precision": 0.014916467780429593,
+  "recall": 1.0,
+  "roc_auc": 0.9997874080130825,
+  "split_cutoff": "2026-01-01T00:00:00",
+  "split_strategy": "chronological holdout; first available year(s) train, later year test",
+  "test_rows": 4917,
+  "train_rows": 5083
+}

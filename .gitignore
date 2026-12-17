@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.pytest-tmp-*/
+venv/
+.venv/
+**/.matplotlib_cache/
+.DS_Store
+Thumbs.db
