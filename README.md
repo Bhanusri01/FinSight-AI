@@ -70,7 +70,7 @@ flowchart LR
 
 ## Agent workflow
 
-The primary Case Review graph fans out to deterministic AP evidence, AP anomaly screening, guarded AP SQL, and case-document retrieval. It verifies those results before an optional LLM synthesis, then stores the report and execution trace for human review. Cloud SQL generation and LLM synthesis are off by default; the reviewer must opt in because the question and selected evidence may be sent to the configured provider. Legacy Financial Assistant code and its ledger/RBI data remain in the repository but are not part of the exposed product.
+The primary Case Review graph fans out to deterministic AP evidence, AP anomaly screening, guarded AP SQL, and case-document retrieval. It verifies those results before an optional LLM synthesis, then stores the report and execution trace for human review. **Live Gemini and OpenAI calls are supported** for case-scoped SQL generation and evidence-grounded summaries. They are optional: configure a provider and select the cloud-LLM option when running an investigation. Without that opt-in, the local checks and document retrieval still work. When enabled, the case question and selected evidence may be sent to the configured provider; SQL execution remains local and read-only. Legacy Financial Assistant code and its ledger/RBI data remain in the repository but are not part of the exposed product.
 
 ## Research and data controls
 
@@ -161,6 +161,8 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 To select OpenAI instead, set `FINSIGHT_LLM_PROVIDER=openai` and configure `OPENAI_API_KEY`; `OPENAI_MODEL` and `TEXT_TO_SQL_MODEL` are optional. Streamlit secrets are also supported. Configuration priority is process environment, Streamlit secrets, then `.env`. Never commit `.env` or print credential values. Gemini SDK retries are disabled; quota errors return without repeated attempts. Free-tier quotas vary by model and account, and this project does not enable billing.
+
+After configuring a provider, open a case and select **Allow the configured cloud LLM to generate a read-only SQL query and summarize this case** before running the investigation to make live provider calls. The saved offline evaluation does not disable this feature; it simply runs without making provider requests.
 
 ### Prepare local data artifacts
 
@@ -286,6 +288,6 @@ Recommended source-controlled content:
 - Citation provenance and numeric checks do not establish full semantic entailment of every generated sentence.
 - SQL evaluation checks mocked authored queries, not live LLM interpretation quality.
 - The anomaly threshold is calibrated to the synthetic 0.5% injection rate; it is not validated for real transaction data, and flags are not fraud determinations.
-- No live Gemini/OpenAI performance or quota benchmark is included.
+- The latest evaluation was offline and made no Gemini/OpenAI requests, so it does not report live LLM accuracy, latency, or quota benchmarks. Live provider-backed SQL generation and case summaries are available in the app when configured and explicitly enabled.
 - A larger independently labeled document set, more realistic SQL semantic cases, and a separately validated anomaly threshold are needed before making stronger quality claims.
 - This is a local portfolio prototype, not a production or regulated-decision system.
