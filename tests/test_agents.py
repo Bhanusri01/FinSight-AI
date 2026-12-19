@@ -9,6 +9,7 @@ import pytest
 from src.agents.document_agent import DocumentResearchAgent
 from src.agents.financial_graph import FinancialIntelligenceGraph
 from src.agents.ml_agent import AnomalyInvestigationAgent
+from src.agents.response_generator import generate_response
 from src.agents.router import classify_question, deterministic_route
 from src.agents.sql_agent import SQLAnalysisAgent
 from src.agents.verification_agent import verify_results
@@ -91,7 +92,22 @@ def test_router_classifies_the_four_question_types():
     assert deterministic_route("Show the top 5 vendors by payment amount.") == ["sql"]
     assert deterministic_route("Find unusual transactions.") == ["anomaly"]
     assert deterministic_route("Explain cash decrease using financial reports and transaction data.") == ["document", "sql"]
+    assert deterministic_route("What does the report say about suspicious transactions?") == ["document", "anomaly"]
     assert classify_question("Show overdue payments.")[0] == "sql"
+
+
+def test_response_preview_bounds_sql_rows_and_anomaly_examples():
+    rows = [{"row": index, "amount": float(index)} for index in range(10)]
+    response = generate_response({
+        "selected_agents": ["sql", "anomaly"],
+        "sql_result": {"execution_status": "succeeded", "result_count": 10,
+                       "result_rows": rows, "explanation": "The query returned 10 rows."},
+        "ml_results": {"row_count": 100, "flagged_count": 10, "findings": rows},
+    })
+    assert "first 5 of 10 returned rows" in response
+    assert "'row': 4" in response
+    assert "'row': 5" not in response
+    assert "up to 3" in response
 
 
 def test_document_only_question_executes_only_document_agent():

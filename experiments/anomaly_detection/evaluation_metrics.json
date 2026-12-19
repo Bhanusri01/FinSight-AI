@@ -8,20 +8,20 @@
   "class_imbalance_note": "Anomaly labels are rare; accuracy can look high when a model predicts normal for most rows. Precision, recall, F1, average precision, and the confusion matrix are reported instead.",
   "confusion_matrix_labels_0_1": [
     [
-      3241,
-      1651
+      4889,
+      3
     ],
     [
-      0,
-      25
+      2,
+      23
     ]
   ],
-  "f1": 0.029394473838918283,
+  "f1": 0.9019607843137255,
   "feature_count": 23,
   "label_used_for_fit_or_features": false,
   "model_configuration": {
     "algorithm": "IsolationForest",
-    "contamination": "auto",
+    "contamination": 0.005,
     "feature_columns": [
       "amount",
       "log_amount",
@@ -48,14 +48,14 @@
       "status=UNKNOWN"
     ],
     "feature_count": 23,
-    "model_version": "isolation-forest-v1",
+    "model_version": "isolation-forest-v2",
     "n_estimators": 200,
     "random_state": 42
   },
   "n_samples": 4917,
   "positive_prevalence": 0.00508440105755542,
-  "precision": 0.014916467780429593,
-  "recall": 1.0,
+  "precision": 0.8846153846153846,
+  "recall": 0.92,
   "roc_auc": 0.9997874080130825,
   "split_cutoff": "2026-01-01T00:00:00",
   "split_strategy": "chronological holdout; first available year(s) train, later year test",

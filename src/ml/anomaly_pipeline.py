@@ -10,7 +10,7 @@ import joblib
 import pandas as pd
 
 from src.database.load_database import DB_PATH
-from src.ml.anomaly_detector import AnomalyDetector, Contamination
+from src.ml.anomaly_detector import AnomalyDetector, Contamination, DEFAULT_CONTAMINATION
 from src.ml.anomaly_explainer import explain_transaction
 from src.ml.data_access import read_transactions
 from src.ml.evaluation import evaluate_isolation_forest
@@ -34,7 +34,7 @@ def _contamination_value(value: str) -> Contamination:
 
 def run_anomaly_pipeline(db_path: Path = DB_PATH, model_path: Path = MODEL_PATH,
                          output_dir: Path = OUTPUT_DIR, *, train: bool = True,
-                         contamination: Contamination = "auto", random_state: int = 42,
+                         contamination: Contamination = DEFAULT_CONTAMINATION, random_state: int = 42,
                          n_estimators: int = 200, make_plots: bool = True,
                          evaluate: bool = True) -> dict:
     """Train or load a feature/model bundle, score data, explain flags, and save outputs."""
@@ -103,8 +103,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Detect potential financial transaction anomalies.")
     parser.add_argument("--mode", choices=("train", "score"), default="train",
                         help="Train a reproducible model and score all rows, or load a saved model to score.")
-    parser.add_argument("--contamination", type=_contamination_value, default="auto",
-                        help="Isolation Forest contamination ('auto' by default or a value in (0, 0.5]).")
+    parser.add_argument("--contamination", type=_contamination_value, default=DEFAULT_CONTAMINATION,
+                        help=f"Isolation Forest contamination ({DEFAULT_CONTAMINATION} by default, 'auto', or a value in (0, 0.5]).")
     parser.add_argument("--random-state", type=int, default=42)
     parser.add_argument("--n-estimators", type=int, default=200)
     parser.add_argument("--model-path", type=Path, default=MODEL_PATH)

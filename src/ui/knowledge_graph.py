@@ -72,7 +72,9 @@ def render_knowledge_graph() -> None:
     if not right_nodes:
         st.info("This vendor has no linked transaction or payment groups in the current ledger.")
     else:
-        figure, axis = plt.subplots(figsize=(12, max(5.0, len(right_nodes) * 0.48)))
+        figure, axis = plt.subplots(
+            figsize=(12, max(5.0, len(right_nodes) * 0.48)), facecolor="#0d1b2b")
+        axis.set_facecolor("#0d1b2b")
         axis.set_xlim(-0.15, 1.15)
         axis.set_ylim(-0.1, max(1.0, len(right_nodes) - 0.9))
         axis.axis("off")

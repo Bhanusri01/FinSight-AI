@@ -39,13 +39,24 @@ def test_pdf_ingestion_extracts_text_and_metadata(tmp_path: Path) -> None:
 
 
 def test_public_rbi_pdf_extracts_page_citations() -> None:
-    """The checked-in public RBI report yields searchable text and page metadata."""
+    """The checked-in RBI chapters yield searchable text and page metadata."""
     corpus_dir = Path(__file__).resolve().parents[1] / "research" / "documents"
     pages = load_documents(corpus_dir)
     assert pages
     assert pages[0].source == "RBI_Annual_Report_2024-25_Accounts.pdf"
     assert pages[0].page == 1 and pages[0].document_id
     assert "2024-25" in pages[0].text
+    expected_sources = {
+        "RBI_Annual_Report_2024-25_Accounts.pdf",
+        "RBI_Annual_Report_2025-26_Economic_Review.pdf",
+        "RBI_Annual_Report_2025-26_Regulation_Supervision_Financial_Stability.pdf",
+        "RBI_Annual_Report_2025-26_Accounts.pdf",
+    }
+    assert {page.source for page in pages} == expected_sources
+    assert any(page.source == "RBI_Annual_Report_2025-26_Economic_Review.pdf"
+               and page.page == 11 and "2.1 per cent" in page.text for page in pages)
+    assert any(page.source == "RBI_Annual_Report_2025-26_Accounts.pdf"
+               and page.page == 1 and "20.6 per cent" in page.text for page in pages)
 
 
 def test_chunking_preserves_page_source_and_overlap() -> None:
@@ -86,6 +97,67 @@ def test_retriever_metadata_and_no_context_refusal(tmp_path: Path) -> None:
     assert evaluate_refusal(INSUFFICIENT_EVIDENCE, [])
 
 
+def test_lexical_backstop_recovers_relevant_low_similarity_chunks() -> None:
+    """Exact multi-term evidence can pass the semantic cutoff; weak overlap cannot."""
+    class SearchStore:
+        def search(self, query, top_k=5, where=None):
+            return [
+                {"id": "relevant", "text": "Surplus payable to the Central Government in 2024-25.",
+                 "metadata": {"source": "report.pdf", "page": 18}, "similarity": 0.45},
+                {"id": "unrelated", "text": "A general discussion of unrelated financial procedures.",
+                 "metadata": {"source": "report.pdf", "page": 7}, "similarity": 0.45},
+            ]
+
+    retrieved = Retriever(SearchStore()).retrieve(
+        "What was the surplus payable to the Central Government in 2024-25?"
+    )
+    assert [chunk.chunk_id for chunk in retrieved] == ["relevant"]
+
+
+def test_retriever_reranks_exact_evidence_and_deduplicates_pages() -> None:
+    class SearchStore:
+        requested_k = 0
+
+        def search(self, query, top_k=5, where=None):
+            self.requested_k = top_k
+            return [
+                {"id": "noise", "text": "RBI financial report overview.",
+                 "metadata": {"source": "other.pdf", "page": 1}, "similarity": 0.70},
+                {"id": "relevant-a", "text": "RBI surplus payable to Central Government 2024-25.",
+                 "metadata": {"source": "accounts.pdf", "page": 18}, "similarity": 0.55},
+                {"id": "relevant-b", "text": "RBI surplus payable to Central Government 2024-25.",
+                 "metadata": {"source": "accounts.pdf", "page": 18}, "similarity": 0.56},
+            ]
+
+    store = SearchStore()
+    retrieved = Retriever(store, top_k=2).retrieve(
+        "What was the surplus payable to the Central Government in 2024-25?"
+    )
+    assert store.requested_k > 2
+    assert retrieved[0].source == "accounts.pdf"
+    assert len({(chunk.source, chunk.page) for chunk in retrieved}) == len(retrieved)
+
+
+def test_retriever_prefers_the_requested_report_year() -> None:
+    class SearchStore:
+        def search(self, query, top_k=5, where=None):
+            text = "RBI surplus payable to Central Government in 2024-25."
+            return [
+                {"id": "wrong-year", "text": text,
+                 "metadata": {"source": "RBI_Annual_Report_2025-26_Accounts.pdf", "page": 5},
+                 "similarity": 0.72},
+                {"id": "matching-year", "text": text,
+                 "metadata": {"source": "RBI_Annual_Report_2024-25_Accounts.pdf", "page": 5},
+                 "similarity": 0.60},
+            ]
+
+    retrieved = Retriever(SearchStore(), top_k=1).retrieve(
+        "What was the surplus payable to the Central Government in 2024-25?"
+    )
+    assert len(retrieved) == 1
+    assert retrieved[0].chunk_id == "matching-year"
+
+
 def test_provider_citations_must_match_retrieved_evidence(tmp_path: Path) -> None:
     """RAG fails closed if the provider invents an ungrounded citation."""
     class FakeProvider:
@@ -111,6 +183,22 @@ def test_provider_numeric_claims_must_appear_in_evidence(tmp_path: Path) -> None
     pipeline = RAGPipeline(Retriever(store, min_similarity=0.0), provider=FakeProvider())
     result = pipeline.answer("What was the surplus?")
     assert result["answer"] == INSUFFICIENT_EVIDENCE
+
+
+def test_answer_prompt_requests_concise_evidence_first_responses(tmp_path: Path) -> None:
+    class PromptCaptureProvider:
+        system_prompt = ""
+
+        def complete(self, system_prompt: str, user_prompt: str) -> str:
+            self.system_prompt = system_prompt
+            return "The surplus was 2,68,590.07 crore [report.pdf, p. 4]."
+
+    store = VectorStore(tmp_path / "concise", embedder=TokenEmbedder())
+    store.add_chunks([TextChunk("one", "The surplus was 2,68,590.07 crore", "report.pdf", 4, "doc", 0)])
+    provider = PromptCaptureProvider()
+    result = RAGPipeline(Retriever(store, min_similarity=0.0), provider=provider).answer("What was the surplus?")
+    assert result["generation_status"] == "generated"
+    assert "at most three concise sentences" in provider.system_prompt
 
 
 def test_unreadable_pdf_does_not_raise(tmp_path: Path) -> None:

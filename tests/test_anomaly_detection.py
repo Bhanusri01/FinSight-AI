@@ -140,6 +140,19 @@ def test_temporal_model_evaluation_never_uses_labels_for_features() -> None:
     assert metrics["roc_auc"] is not None
 
 
+def test_default_contamination_reduces_holdout_false_positives() -> None:
+    """Benchmark-matched contamination greatly reduces false alarms while retaining recall."""
+    labeled = read_transactions(include_labels=True)
+    calibrated = evaluate_isolation_forest(labeled)
+    automatic = evaluate_isolation_forest(labeled, contamination="auto")
+    calibrated_matrix = calibrated["confusion_matrix_labels_0_1"]
+    automatic_matrix = automatic["confusion_matrix_labels_0_1"]
+    assert calibrated["precision"] >= 0.85
+    assert calibrated["recall"] >= 0.9
+    assert calibrated_matrix[0][1] <= 5
+    assert calibrated_matrix[0][1] < automatic_matrix[0][1] / 100
+
+
 def test_visualizations_save_all_expected_figures(tmp_path: Path) -> None:
     """Visualization function writes the requested five PNGs to a separate output folder."""
     predictions = pd.DataFrame({

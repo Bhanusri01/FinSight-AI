@@ -6,6 +6,8 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .pytest-tmp-*/
+data/finsight_cases.db
+data/finsight_cases.db-*
 venv/
 .venv/
 **/.matplotlib_cache/

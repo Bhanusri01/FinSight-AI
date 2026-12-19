@@ -83,6 +83,8 @@ class RAGPipeline:
                         "generation_metrics": {}}
         system = (
             "Answer financial questions using only the supplied document excerpts. "
+            "Give the direct answer first in at most three concise sentences; avoid repeating the question or adding "
+            "background that is not needed to answer it. "
             "Cite every factual claim with the exact document name and page in the form [name, p. N]. "
             "Never invent facts or citations. If the excerpts do not establish the answer, state that "
             "the documents do not provide enough information. Separate facts stated by the document from "

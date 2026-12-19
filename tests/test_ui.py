@@ -20,21 +20,12 @@ from src.text_to_sql.text_to_sql_pipeline import TextToSQLPipeline
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_streamlit_application_starts_and_renders_dashboard():
+def test_streamlit_entrypoint_only_points_to_ap_case_review():
     app = AppTest.from_file(ROOT / "app.py", default_timeout=30).run()
     assert len(app.exception) == 0
-    assert app.title[0].value == "Financial overview"
-    assert len(app.metric) >= 4
-
-
-@pytest.mark.parametrize("page", [
-    "AI Research Assistant", "Document Research", "SQL Analysis",
-    "Anomaly Detection", "Agent Activity", "Evaluation", "Knowledge Graph",
-])
-def test_each_dashboard_page_renders_without_backend_side_effects(page: str):
-    app = AppTest.from_file(ROOT / "app.py", default_timeout=30).run()
-    app.radio[0].set_value(page).run()
-    assert len(app.exception) == 0
+    assert app.title[0].value == "FinSight AI · AP Case Review"
+    assert not app.radio
+    assert "React application" in app.info[0].value
 
 
 def test_dashboard_metrics_read_actual_database():
@@ -78,7 +69,7 @@ def test_anomaly_page_loads_existing_predictions_without_scoring():
     predictions, metadata = load_anomaly_outputs()
     assert len(predictions) == 10_000
     assert "predicted_anomaly" in predictions
-    assert metadata["model_version"] == "isolation-forest-v1"
+    assert metadata["contamination"] == pytest.approx(0.005)
 
 
 def test_vendor_knowledge_graph_uses_existing_database_relationships():

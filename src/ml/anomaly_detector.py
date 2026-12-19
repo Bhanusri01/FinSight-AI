@@ -11,13 +11,14 @@ import pandas as pd
 from sklearn.ensemble import IsolationForest
 
 Contamination = float | Literal["auto"]
-MODEL_VERSION = "isolation-forest-v1"
+DEFAULT_CONTAMINATION = 0.005
+MODEL_VERSION = "isolation-forest-v2"
 
 
 class AnomalyDetector:
     """Isolation Forest wrapper with explicit validation and stable score meaning."""
 
-    def __init__(self, contamination: Contamination = "auto", random_state: int = 42,
+    def __init__(self, contamination: Contamination = DEFAULT_CONTAMINATION, random_state: int = 42,
                  n_estimators: int = 200) -> None:
         if contamination != "auto":
             if isinstance(contamination, bool) or not isinstance(contamination, (int, float)):

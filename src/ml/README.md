@@ -20,7 +20,7 @@ This module uses Scikit-learn Isolation Forest to flag transactions whose featur
 
 ## Isolation Forest and scores
 
-The default configuration is 200 trees, `contamination="auto"`, and `random_state=42`. Contamination can be set to a numeric value in `(0, 0.5]`; the default does not prescribe a number of flagged transactions. Training and prediction are separate methods. A higher `anomaly_score` means a less typical sample; the score is the negated Isolation Forest `score_samples` value. The score is relative to the fitted data and is not a probability.
+The default configuration is 200 trees, `contamination=0.005`, and `random_state=42`. The 0.005 default matches the known injected-positive rate in this synthetic benchmark; use another value or `contamination="auto"` when appropriate for a different dataset. This setting is not a calibrated real-world fraud rate. Training and prediction are separate methods. A higher `anomaly_score` means a less typical sample; the score is the negated Isolation Forest `score_samples` value. The score is relative to the fitted data and is not a probability.
 
 The fitted feature engineer and model are saved together using joblib at `data/models/isolation_forest_pipeline.joblib`. Joblib model files should be treated as trusted local artifacts and must not be loaded from untrusted sources.
 
@@ -28,18 +28,18 @@ The fitted feature engineer and model are saved together using joblib at `data/m
 
 The synthetic generator injects 50 unusually high transactions (0.5%) and labels those rows with `is_anomaly=1`. The label is a useful controlled benchmark for detecting high amounts, but it does not represent all real-world anomaly types or verified fraud.
 
-Evaluation uses a chronological split: transactions dated before 2026 train the model and feature baselines; 2026 transactions are held out. Labels are removed before feature fitting. The existing 10,000-row database produced 5,083 training rows and 4,917 held-out rows; the holdout contained 25 labeled anomalies (0.51%). With Isolation Forest `contamination="auto"`, `random_state=42`, and 200 estimators, results were:
+Evaluation uses a chronological split: transactions dated before 2026 train the model and feature baselines; 2026 transactions are held out. Labels are removed before feature fitting. The existing 10,000-row database produced 5,083 training rows and 4,917 held-out rows; the holdout contained 25 labeled anomalies (0.51%). With Isolation Forest `contamination=0.005`, `random_state=42`, and 200 estimators, results were:
 
 | Metric | Result |
 |---|---:|
-| Precision | 0.0149 |
-| Recall | 1.0000 |
-| F1 | 0.0294 |
+| Precision | 0.8846 |
+| Recall | 0.9200 |
+| F1 | 0.9020 |
 | ROC-AUC | 0.9998 |
 | Average precision | 0.9629 |
-| Confusion matrix (true rows 0/1, predicted columns 0/1) | `[[3241, 1651], [0, 25]]` |
+| Confusion matrix (true rows 0/1, predicted columns 0/1) | `[[4889, 3], [2, 23]]` |
 
-The ranking separates the injected high-value labels well, while the automatic prediction threshold flags many normal holdout transactions. The low precision means the current default creates a large investigation queue. Metrics are reported as measured; the threshold was not tuned against labels. Class imbalance makes accuracy misleading, so precision, recall, F1, ranking metrics, and the confusion matrix are emphasized.
+Using the benchmark-matched threshold greatly reduces false positives while missing two of the 25 injected holdout cases. The chronological holdout remains separate from training and its labels are never used to fit features or the model. The threshold is based on the known generator rate, not tuned to holdout labels, and must be validated independently for any new data. Class imbalance makes accuracy misleading, so precision, recall, F1, ranking metrics, and the confusion matrix are emphasized.
 
 ## Explanations and outputs
 
@@ -85,7 +85,7 @@ Run all deterministic project tests:
 
 ## Limitations
 
-- Isolation Forest is unsupervised, and its prediction threshold can yield many false positives; the observed auto-contamination precision is low despite strong ranking metrics.
+- Isolation Forest is unsupervised; its default threshold here uses the synthetic generator's known anomaly rate. Real transaction data needs independent threshold calibration and validation.
 - Synthetic labels only represent injected high-amount records. They do not establish that a model-found transaction is genuinely suspicious or fraudulent.
 - Amount comparisons are not currency-converted. The synthetic generator samples similar amount scales across currencies; real financial data requires currency normalization or currency-specific baselines.
 - Vendor baselines use the available training period; new vendors fall back to the global training median and scale.

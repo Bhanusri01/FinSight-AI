@@ -21,14 +21,22 @@ def generate_response(state: dict[str, Any]) -> str:
         sections.append("\nDatabase analysis")
         if sql.get("execution_status") == "succeeded":
             sections.append(str(sql.get("explanation") or f"Query returned {sql.get('result_count', 0)} rows."))
-            sections.append(f"SQL evidence: {sql.get('result_rows', [])!r}")
+            rows = sql.get("result_rows", [])
+            if rows:
+                count = sql.get("result_count", len(rows))
+                sections.append(f"SQL evidence preview (first {min(5, len(rows))} of {count} returned rows): "
+                                f"{rows[:5]!r}")
+                if len(rows) > 5:
+                    sections.append("The complete result remains available in the structured SQL evidence.")
         else:
             sections.append("No database result was produced: " + str(sql.get("error_message") or "SQL analysis did not complete."))
     if "anomaly" in state.get("selected_agents", []):
         ml = state.get("ml_results") or {}
         sections.append("\nPotential anomaly observations")
         sections.append(f"Scored {ml.get('row_count', 0)} transactions; model flagged {ml.get('flagged_count', 0)} potential anomalies.")
-        sections.append(f"Highest-scoring examples: {ml.get('findings', [])!r}")
+        findings = ml.get("findings", [])
+        if findings:
+            sections.append(f"Highest-scoring examples (up to 3): {findings[:3]!r}")
         sections.append("These are model signals, not confirmed fraud.")
     findings = state.get("verification_findings", [])
     if findings:

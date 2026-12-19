@@ -9,6 +9,9 @@ from src.rag.retriever import RetrievedChunk, Retriever
 from src.rag.rag_pipeline import INSUFFICIENT_EVIDENCE, RAGPipeline
 
 REPORT = "RBI_Annual_Report_2024-25_Accounts.pdf"
+REPORT_2025_26_ECONOMIC = "RBI_Annual_Report_2025-26_Economic_Review.pdf"
+REPORT_2025_26_STABILITY = "RBI_Annual_Report_2025-26_Regulation_Supervision_Financial_Stability.pdf"
+REPORT_2025_26_ACCOUNTS = "RBI_Annual_Report_2025-26_Accounts.pdf"
 
 
 @dataclass(frozen=True)
@@ -18,23 +21,54 @@ class RAGEvaluationCase:
     question: str
     kind: str
     relevant_pages: tuple[int, ...]
+    source: str = REPORT
+    additional_references: tuple[tuple[str, int], ...] = ()
+
+    @property
+    def relevant_references(self) -> set[tuple[str, int]]:
+        """Return all relevant source/page pairs, including cross-document evidence."""
+        return ({(self.source, page) for page in self.relevant_pages}
+                | set(self.additional_references))
+
+    @property
+    def relevant_sources(self) -> set[str]:
+        """Return documents that can support the answer."""
+        return {source for source, _page in self.relevant_references}
 
 
-# Page labels refer to physical PDF pages; facts and labels were checked against
-# the local PDF text: pp. 1 (balance-sheet change) and 5 (income statement/surplus).
+# Page labels refer to physical PDF pages. The surplus is stated in both the
+# income statement (p. 5) and the explanatory note (p. 18).
 RAG_CASES: tuple[RAGEvaluationCase, ...] = (
     RAGEvaluationCase("What was the surplus payable to the Central Government in 2024-25?",
-                      "answerable", (5,)),
+                      "answerable", (5, 18), REPORT,
+                      ((REPORT_2025_26_ACCOUNTS, 5),)),
     RAGEvaluationCase("What was total expenditure in the RBI income statement for 2024-25?",
-                      "answerable", (5,)),
+                      "answerable", (5,), REPORT,
+                      ((REPORT_2025_26_ACCOUNTS, 5),)),
     RAGEvaluationCase("How much did the RBI balance sheet increase in 2024-25?",
                       "answerable", (1,)),
     RAGEvaluationCase("What was the RBI balance sheet increase and the surplus payable to government?",
-                      "multi_section", (1, 5)),
+                      "multi_section", (1, 5), REPORT,
+                      ((REPORT_2025_26_ACCOUNTS, 5),)),
     RAGEvaluationCase("What was FinSight vendor V-0001's overdue invoice total in 2026?",
                       "unanswerable", ()),
     RAGEvaluationCase("Was the RBI surplus payable in 2024-25 ₹9 trillion?",
-                      "misleading", (5,)),
+                      "misleading", (5, 18), REPORT,
+                      ((REPORT_2025_26_ACCOUNTS, 5),)),
+    RAGEvaluationCase("What was India's headline inflation during 2025-26?",
+                      "answerable", (11,), REPORT_2025_26_ECONOMIC),
+    RAGEvaluationCase("Which three FinTech initiatives had their scope or coverage expanded in 2025-26?",
+                      "answerable", (1,), REPORT_2025_26_STABILITY,
+                      ((REPORT_2025_26_STABILITY, 11),)),
+    RAGEvaluationCase("What surplus did the RBI transfer to the Central Government in 2025-26?",
+                      "answerable", (5, 18), REPORT_2025_26_ACCOUNTS),
+    RAGEvaluationCase("By what percentage did the RBI balance sheet grow in 2025-26?",
+                      "answerable", (1,), REPORT_2025_26_ACCOUNTS),
+    RAGEvaluationCase(
+        "Compare the RBI surplus transferred to the Central Government in 2024-25 and 2025-26.",
+        "multi_section", (5, 18), REPORT,
+        ((REPORT_2025_26_ACCOUNTS, 5), (REPORT_2025_26_ACCOUNTS, 18)),
+    ),
 )
 
 
@@ -75,9 +109,10 @@ def evaluate_citations(citations: Sequence[dict[str, Any]],
     """Score document and page provenance against retrieved and manually labeled evidence."""
     retrieved_refs = {(chunk.source, chunk.page) for chunk in chunks}
     citations_refs = {(str(item.get("source")), int(item.get("page", -1))) for item in citations}
-    expected_refs = {(REPORT, page) for page in case.relevant_pages}
+    expected_refs = case.relevant_references
     return {
-        "source_document_correct": bool(citations_refs) and all(source == REPORT for source, _ in citations_refs),
+        "source_document_correct": bool(citations_refs)
+        and all(source in case.relevant_sources for source, _ in citations_refs),
         "citation_matches_retrieved_chunk": bool(citations_refs) and citations_refs <= retrieved_refs,
         "page_citation_correct": bool(citations_refs & expected_refs) if expected_refs else not citations_refs,
     }
@@ -98,18 +133,21 @@ def evaluate_rag(retriever: Retriever, *, cases: Sequence[RAGEvaluationCase] = R
     details: list[dict[str, Any]] = []
     for case in cases:
         chunks = retriever.retrieve(case.question)
-        expected = set(case.relevant_pages)
-        relevant = [chunk for chunk in chunks if chunk.source == REPORT and chunk.page in expected]
+        expected = case.relevant_references
+        relevant = [chunk for chunk in chunks if (chunk.source, chunk.page) in expected]
         details.append({
             "question": case.question,
             "kind": case.kind,
             "relevant_pages": list(case.relevant_pages),
+            "relevant_references": [{"source": source, "page": page}
+                                    for source, page in sorted(expected)],
             "retrieved_pages": [{"source": c.source, "page": c.page,
                                  "similarity": round(c.similarity, 6)} for c in chunks[:k]],
-            "precision_at_k": precision_at_k(chunks, expected, k),
-            "recall_at_k": recall_at_k(chunks, expected, k),
-            "reciprocal_rank": reciprocal_rank(chunks[:k], expected),
-            "source_document_correct": bool(chunks) and all(c.source == REPORT for c in chunks[:k]),
+            "precision_at_k": _precision_at_references(chunks, expected, k),
+            "recall_at_k": _recall_at_references(chunks, expected, k),
+            "reciprocal_rank": _reciprocal_rank_at_references(chunks[:k], expected),
+            "source_document_correct": bool(chunks) and all(
+                c.source in case.relevant_sources for c in chunks[:k]),
             "page_citation_correct": bool(relevant),
             "relevant_chunk_retrieved": bool(relevant),
             "unanswerable_retrieval_empty": not chunks if not expected else None,
@@ -134,6 +172,30 @@ def evaluate_rag(retriever: Retriever, *, cases: Sequence[RAGEvaluationCase] = R
         "no_context_abstention": deterministic_abstention_smoke_test(),
         "limitation": "Retrieval metrics do not establish answer correctness; no LLM judge was used.",
     }
+
+
+def _precision_at_references(retrieved: Sequence[RetrievedChunk],
+                             relevant: set[tuple[str, int]], k: int) -> float:
+    top = list(retrieved[:k])
+    return sum((chunk.source, chunk.page) in relevant for chunk in top) / k
+
+
+def _recall_at_references(retrieved: Sequence[RetrievedChunk],
+                          relevant: set[tuple[str, int]], k: int) -> float | None:
+    if not relevant:
+        return None
+    found = {(chunk.source, chunk.page) for chunk in retrieved[:k]}
+    return len(found & relevant) / len(relevant)
+
+
+def _reciprocal_rank_at_references(retrieved: Sequence[RetrievedChunk],
+                                   relevant: set[tuple[str, int]]) -> float | None:
+    if not relevant:
+        return None
+    for rank, chunk in enumerate(retrieved, 1):
+        if (chunk.source, chunk.page) in relevant:
+            return 1.0 / rank
+    return 0.0
 
 
 def _mean(values: Sequence[float | None]) -> float | None:

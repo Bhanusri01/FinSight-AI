@@ -14,7 +14,13 @@ All LLM-backed components use shared secret-safe settings in `src/llm/`. Gemini 
 - **SQL analysis** delegates exclusively to `TextToSQLPipeline.ask`, which performs schema-aware generation, validation and read-only execution. The graph does not execute SQL itself.
 - **Anomaly investigation** calls `run_anomaly_pipeline(train=False)` with the saved model, so questions do not retrain it. Findings are labeled potential anomalies, not confirmed fraud.
 - **Verification** checks citation references against retrieved chunks, SQL execution and row-count consistency, agent failures, and the anomaly caveat. It reports issues without rewriting numerical evidence.
-- **Response** deterministically formats the evidence by default. It does not synthesize new numerical claims. The component results remain available as structured fields in the graph output.
+- **Response** deterministically formats the evidence by default. It does not synthesize new numerical claims; its summary includes at most five SQL rows and three anomaly examples to keep responses concise, while complete component results remain available as structured fields in the graph output.
+
+## Local case investigation graph
+
+`case_investigator.py` defines a separate LangGraph for review cases. Its structured AP evidence and case-document retrieval nodes run in parallel, then a verification node adds explicit limitations before a deterministic report node formats the results. It searches only page text attached to that case and returns document/page references. It does not call Gemini/OpenAI, use the public RBI vector collection as AP policy evidence, or claim that a candidate is fraud. PDF retrieval currently uses local keyword overlap; it is not semantic RAG.
+
+The API persists each report and its execution trace in `data/finsight_cases.db`, and adds an event to the case history. Reviewer actionability and duplicate-verdict labels are stored separately from case status. Metrics include only available labeled samples; duplicate recall remains unavailable until non-candidate payments are independently reviewed.
 
 ## Shared state and observability
 
@@ -55,4 +61,4 @@ Tests inject deterministic component adapters and exercise actual compiled LangG
 
 ## Limitations
 
-Routing uses broad deterministic keyword signals unless an API key is configured. The deterministic response is evidence-oriented and does not provide model-written synthesis. The Isolation Forest's flags are screening signals; model quality and precision are bounded by its existing training and evaluation results. Cross-currency totals should not be combined unless a query explicitly handles currency conversion.
+Routing uses broad deterministic keyword signals unless an API key is configured. The deterministic response is evidence-oriented and does not provide model-written synthesis. The Isolation Forest's flags are screening signals; its default threshold matches this synthetic dataset only. Cross-currency totals should not be combined unless a query explicitly handles currency conversion.

@@ -121,9 +121,11 @@ def test_generation_provider_receives_live_inspected_schema() -> None:
     """Mock generation prompt contains the actual table and key definitions."""
     class SchemaCaptureProvider:
         prompt = ""
+        system_prompt = ""
 
         def generate(self, system_prompt: str, user_prompt: str) -> str:
             self.prompt = user_prompt
+            self.system_prompt = system_prompt
             return json.dumps({"sql": "SELECT COUNT(*) AS n FROM transactions", "parameters": {}})
 
     provider = SchemaCaptureProvider()
@@ -134,6 +136,9 @@ def test_generation_provider_receives_live_inspected_schema() -> None:
     assert "transaction_id" in {column["name"] for column in tables["transactions"]["columns"]}
     assert tables["transactions"]["primary_keys"] == ["transaction_id"]
     assert any(key["referenced_table"] == "vendors" for key in tables["payments"]["foreign_keys"])
+    normalized_system_prompt = " ".join(provider.system_prompt.split())
+    assert "never sum amounts across currencies" in normalized_system_prompt
+    assert "inclusive start and exclusive end" in normalized_system_prompt
 
 
 def test_invalid_sql_never_opens_execution_connection(monkeypatch: pytest.MonkeyPatch) -> None:

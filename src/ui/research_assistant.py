@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, is_dataclass
+from html import escape
 from typing import Any
 
 import pandas as pd
@@ -15,16 +16,48 @@ from src.ui.services import llm_is_configured, llm_status, run_research_question
 
 def render_research_assistant() -> None:
     """Render a session-persistent chat interface over the existing graph."""
-    page_header("AI research assistant", "Ask questions across financial documents, the ledger, and saved anomaly signals.")
+    page_header("AI research assistant",
+                "One question can draw on RBI documents, the financial ledger, and saved anomaly signals.",
+                eyebrow="INTELLIGENCE WORKSPACE")
     if llm_is_configured():
         status = llm_status()
-        st.success(f"Live LLM available: {status['provider']} · {status['model']}")
+        mode = (f"{str(status['provider']).title()} generation available · "
+                f"{status['model']} · {status['timeout_seconds']} sec timeout")
+        status_label = "MODEL CONNECTED"
     else:
-        st.info("Local mode: document retrieval, guarded database queries, and saved anomaly outputs remain available. Generated answers require an API key.")
-    st.caption("Try: “Show the top 5 vendors by payment amount” · “What does the RBI report say about expenditure?” · “Find unusual transactions.”")
+        mode = "Local retrieval and analysis are ready. Generated answers need a configured provider key."
+        status_label = "LOCAL MODE"
+    st.markdown(
+        f'<div class="fs-hero-strip"><div><strong>{status_label}</strong><br>'
+        f'<span>{escape(mode)}</span></div><div class="fs-status-top">'
+        '<span class="fs-status-dot"></span><span>GROUNDED · EVIDENCE FIRST</span></div></div>',
+        unsafe_allow_html=True,
+    )
 
     st.session_state.setdefault("finsight_chat_history", [])
     st.session_state.setdefault("finsight_agent_runs", [])
+    pending_question = st.session_state.pop("finsight_pending_prompt", None)
+    if not st.session_state["finsight_chat_history"]:
+        st.markdown("#### Start with a question")
+        st.markdown('<div class="fs-section-note">Choose a suggested prompt or write your own below.</div>',
+                    unsafe_allow_html=True)
+        prompts = [
+            ("Ledger analysis", "Show the top 5 vendors by payment amount."),
+            ("Document research", "What did the RBI report say about the surplus?"),
+            ("Risk signals", "Find unusual transactions and explain the strongest signals."),
+        ]
+        columns = st.columns(3)
+        for column, (title, prompt) in zip(columns, prompts):
+            with column:
+                st.markdown(
+                    f'<div class="fs-prompt-card"><strong>{title}</strong>'
+                    f'<span>{prompt}</span></div>',
+                    unsafe_allow_html=True,
+                )
+                if st.button("Use this prompt", key=f"assistant_prompt_{title}", use_container_width=True):
+                    st.session_state["finsight_pending_prompt"] = prompt
+                    st.rerun()
+
     for entry in st.session_state["finsight_chat_history"]:
         with st.chat_message(entry["role"]):
             if entry["role"] == "user":
@@ -32,7 +65,8 @@ def render_research_assistant() -> None:
             else:
                 _render_assistant_result(entry["result"])
 
-    question = st.chat_input("Ask a financial research question", key="finsight_question")
+    question = st.chat_input("Ask about the ledger, RBI research, or anomaly signals…",
+                             key="finsight_question") or pending_question
     if question and question.strip():
         st.session_state["finsight_chat_history"].append({"role": "user", "content": question.strip()})
         with st.chat_message("user"):

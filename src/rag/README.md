@@ -33,7 +33,7 @@ Pages are chunked independently to keep page citations accurate. The splitter no
 
 ## Retrieval and answer generation
 
-`Retriever` supports top-k selection, Chroma metadata filters, and a default cosine similarity cutoff of 0.5 (configurable). Each result includes source and page. No matches return an empty list. `RAGPipeline.answer(question)` returns an insufficiency response before calling an LLM if retrieval finds no adequate evidence. With evidence, its prompt restricts responses to supplied passages and requires `[document name, p. N]` citations. Missing or unsupported citations and numeric claims not present in retrieved context are rejected with the insufficiency response.
+`Retriever` supports top-k selection, Chroma metadata filters, and a default cosine similarity cutoff of 0.5 (configurable). It searches up to ten times the requested result count (minimum 25 candidates), retains qualifying semantic matches or lower-scoring candidates with strong exact-term overlap, reranks using similarity and overlap, lightly favors an exact report-year match, and returns at most one chunk per source/page. Each result includes source and page. No matches return an insufficiency response before calling an LLM. With evidence, its prompt requests a concise direct answer restricted to supplied passages and requires `[document name, p. N]` citations. Missing or unsupported citations and numeric claims not present in retrieved context are rejected with the insufficiency response.
 
 The selected provider is isolated behind `ChatProvider`. Gemini is selected by default; configure `FINSIGHT_LLM_PROVIDER=gemini`, `GEMINI_API_KEY`, and optionally `GEMINI_MODEL` (default `gemini-3.5-flash-lite`). Set `FINSIGHT_LLM_PROVIDER=openai` and `OPENAI_API_KEY` to use OpenAI instead. No key is stored in code or files. A custom provider can be supplied for another compatible service.
 
@@ -49,7 +49,9 @@ To opt into live integration checks, configure a provider key, set `FINSIGHT_RUN
 .\venv\Scripts\python.exe -m pytest -q tests/test_rag.py src/evaluation/test_rag.py
 ```
 
-`research/documents/RBI_Annual_Report_2024-25_Accounts.pdf` is an official public RBI annual report chapter downloaded from [RBI Annual Report 2024–25](https://www.rbi.org.in/Scripts/AnnualReportPublications.aspx?Id=1442). The selected provider's key is only needed when generating an answer from retrieved evidence.
+The included corpus contains four unmodified RBI Annual Report chapters: the 2024–25 Accounts chapter and the 2025–26 Economic Review, Regulation/Supervision/Financial Stability, and Accounts chapters. See the [RBI Annual Report 2024–25 page](https://www.rbi.org.in/Scripts/AnnualReportPublications.aspx?Id=1442) and [RBI Annual Report 2025–26 page](https://www.rbi.org.in/Scripts/AnnualReportPublications.aspx) for official sources and attribution. The selected provider's key is only needed when generating an answer from retrieved evidence.
+
+The current 11-question retrieval benchmark reports Precision@5 **0.24**, Recall@5 **0.65**, MRR **0.79**, source-document accuracy **0.60**, and empty retrieval for its one out-of-corpus case **1.00**. See the [full evaluation report](../../experiments/evaluation/evaluation_20261219T065400915244Z.md). These small-set retrieval measures do not assess generated answer correctness.
 
 To create or update the persistent index:
 

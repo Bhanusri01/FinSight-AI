@@ -12,7 +12,7 @@ from src.agents.verification_agent import verify_results
 from src.evaluation.agent_evaluation import evaluate_agents
 from src.evaluation.ml_evaluation import evaluate_thresholds
 from src.evaluation.rag_evaluation import (
-    RAG_CASES, evaluate_abstention, evaluate_citations, precision_at_k,
+    RAG_CASES, evaluate_abstention, evaluate_citations, evaluate_rag, precision_at_k,
     recall_at_k, reciprocal_rank,
 )
 from src.evaluation.run_evaluation import ROOT, render_markdown, write_reports
@@ -47,6 +47,25 @@ def test_rag_unanswerable_abstention_rule_is_deterministic():
     assert not evaluate_abstention("An unsupported response", [], evidence_expected=False)
     chunk = RetrievedChunk("some context", "RBI.pdf", 5, 0.9, "x")
     assert evaluate_abstention("Supported answer", [chunk], evidence_expected=True)
+
+
+def test_rag_metrics_support_cross_document_evidence():
+    case = next(case for case in RAG_CASES if "Compare the RBI surplus" in case.question)
+    chunks = [
+        RetrievedChunk("2024-25 surplus", "RBI_Annual_Report_2024-25_Accounts.pdf", 5, 0.9, "old"),
+        RetrievedChunk("2024-25 surplus explanation", "RBI_Annual_Report_2024-25_Accounts.pdf", 18, 0.85, "old-note"),
+        RetrievedChunk("2025-26 surplus", "RBI_Annual_Report_2025-26_Accounts.pdf", 5, 0.8, "new"),
+        RetrievedChunk("2025-26 surplus explanation", "RBI_Annual_Report_2025-26_Accounts.pdf", 18, 0.75, "new-note"),
+    ]
+
+    class MultiDocumentRetriever:
+        def retrieve(self, question: str):
+            return chunks
+
+    metrics = evaluate_rag(MultiDocumentRetriever(), cases=(case,), k=5)
+    assert metrics["mean_recall_at_k"] == 1.0
+    assert metrics["source_document_accuracy"] == 1.0
+    assert metrics["page_citation_correctness_rate"] == 1.0
 
 
 def test_sql_evaluation_uses_mock_generation_and_actual_read_only_execution():

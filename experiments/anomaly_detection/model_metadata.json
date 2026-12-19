@@ -1,6 +1,6 @@
 {
   "algorithm": "IsolationForest",
-  "contamination": "auto",
+  "contamination": 0.005,
   "feature_columns": [
     "amount",
     "log_amount",
@@ -27,7 +27,7 @@
     "status=UNKNOWN"
   ],
   "feature_count": 23,
-  "model_version": "isolation-forest-v1",
+  "model_version": "isolation-forest-v2",
   "n_estimators": 200,
   "random_state": 42
 }

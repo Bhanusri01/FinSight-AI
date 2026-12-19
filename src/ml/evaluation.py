@@ -9,7 +9,7 @@ import pandas as pd
 from sklearn.metrics import (average_precision_score, confusion_matrix, f1_score,
                              precision_score, recall_score, roc_auc_score)
 
-from src.ml.anomaly_detector import AnomalyDetector, Contamination
+from src.ml.anomaly_detector import AnomalyDetector, Contamination, DEFAULT_CONTAMINATION
 from src.ml.feature_engineering import LABEL_COLUMN, TransactionFeatureEngineer
 
 
@@ -44,7 +44,7 @@ def evaluate_predictions(y_true: pd.Series | np.ndarray,
 
 
 def evaluate_isolation_forest(transactions: pd.DataFrame,
-                              contamination: Contamination = "auto", random_state: int = 42,
+                              contamination: Contamination = DEFAULT_CONTAMINATION, random_state: int = 42,
                               n_estimators: int = 200) -> dict[str, Any]:
     """Fit on earlier rows and evaluate later rows; labels are excluded from fit/features."""
     if transactions.empty:

@@ -3,30 +3,42 @@
 from __future__ import annotations
 
 from dataclasses import asdict, is_dataclass
+from html import escape
 
-import pandas as pd
 import streamlit as st
 
 from src.rag.rag_pipeline import INSUFFICIENT_EVIDENCE, RAGPipeline
-from src.ui.components import page_header
+from src.ui.components import metric_row, page_header
 from src.ui.services import get_retriever, llm_is_configured, llm_status
 
 
 def render_document_research() -> None:
     """Offer document retrieval and optional grounded generation without reindexing."""
-    page_header("Document research", "Search the indexed public financial reports and inspect source passages.")
+    page_header("Document research",
+                "Search RBI reports, inspect the matching passages, and follow every answer back to its page.",
+                eyebrow="RESEARCH LIBRARY")
     has_key = llm_is_configured()
     if has_key:
         status = llm_status()
-        st.caption(f"Grounded generation: {status['provider']} · {status['model']} · timeout {status['timeout_seconds']}s")
+        status_text = (f"Grounded generation ready · {status['provider']} · "
+                       f"{status['model']} · {status['timeout_seconds']} sec timeout")
+        status_label = "MODEL CONNECTED"
     else:
-        st.info("Retrieval-only mode: source passages and relevance scores are available; generated answers need the selected provider's API key.")
+        status_text = "Source passages and relevance scores are available; generated answers need a provider key."
+        status_label = "RETRIEVAL-ONLY MODE"
+    st.markdown(
+        f'<div class="fs-hero-strip"><div><strong>{status_label}</strong><br>'
+        f'<span>{escape(status_text)}</span></div><div class="fs-status-top">'
+        '<span class="fs-status-dot"></span><span>PAGE-LEVEL SOURCES</span></div></div>',
+        unsafe_allow_html=True,
+    )
 
     with st.form("document_research_form"):
-        question = st.text_input("Research question", placeholder="What does the RBI annual report say about expenditure?")
-        submitted = st.form_submit_button("Search documents", type="primary")
+        question = st.text_input("What would you like to research?",
+                                 placeholder="e.g. How did RBI's balance sheet change in 2025-26?")
+        submitted = st.form_submit_button("Search the RBI library", type="primary")
     if not submitted:
-        st.caption("The document index is read-only here. Opening this page does not re-index PDFs.")
+        st.caption("The indexed documents are read-only here; searching never triggers re-indexing.")
         return
     if not question.strip():
         st.warning("Enter a question to search the indexed documents.")
@@ -68,20 +80,28 @@ def render_document_research() -> None:
         else:
             st.info(INSUFFICIENT_EVIDENCE)
 
-        st.subheader(f"Retrieved passages · {len(chunks)}")
         if chunks:
-            rows = []
-            for chunk in chunks:
-                item = asdict(chunk) if is_dataclass(chunk) else chunk
-                rows.append({"Source": item.get("source"), "Page": item.get("page"),
-                             "Similarity": item.get("similarity"), "Text": item.get("text")})
-            st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True,
-                         column_config={"Similarity": st.column_config.ProgressColumn(
-                             "Similarity", min_value=0.0, max_value=1.0, format="%.3f")})
+            evidence = [asdict(chunk) if is_dataclass(chunk) else chunk for chunk in chunks]
+            source_count = len({str(item.get("source")) for item in evidence})
+            top_score = max(float(item.get("similarity") or 0) for item in evidence)
+            st.subheader("Evidence retrieved")
+            metric_row([
+                ("Passages", len(evidence), None),
+                ("Source documents", source_count, None),
+                ("Top match", f"{top_score:.3f}", None),
+            ])
             for index, chunk in enumerate(chunks, 1):
                 item = asdict(chunk) if is_dataclass(chunk) else chunk
-                st.markdown(f"**{index}. {item.get('source')} · page {item.get('page')}**")
-                st.write(item.get("text", ""))
+                source = str(item.get("source", "Unknown source"))
+                page = item.get("page", "?")
+                score = float(item.get("similarity") or 0)
+                with st.expander(f"{index:02}. {source} · page {page} · match {score:.3f}",
+                                 expanded=index == 1):
+                    st.markdown(
+                        f'<div class="fs-eyebrow">{escape(source)} · PAGE {escape(str(page))}</div>',
+                        unsafe_allow_html=True,
+                    )
+                    st.write(item.get("text", ""))
         elif answer == INSUFFICIENT_EVIDENCE or not chunks:
             st.caption("No relevant passages were returned by the current retrieval threshold.")
     except Exception as exc:

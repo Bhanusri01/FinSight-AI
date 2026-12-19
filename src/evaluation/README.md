@@ -8,12 +8,12 @@ The evaluation runner composes five independent suites: RAG retrieval, Text-to-S
 
 ### RAG retrieval
 
-`rag_evaluation.py` queries the existing persistent Chroma index through the existing Sentence Transformers embedder and Retriever. Its manually checked relevance labels use physical pages in `research/documents/RBI_Annual_Report_2024-25_Accounts.pdf`: page 1 contains the balance-sheet change; page 5 contains the income statement and Central Government surplus. Questions cover single-page, multi-page, misleading-premise and out-of-corpus requests.
+`rag_evaluation.py` queries the persistent Chroma index through the existing Sentence Transformers embedder and Retriever. Its manually checked relevance labels use source-and-physical-page pairs from four RBI Annual Report chapters in `research/documents/`. The cases cover balance-sheet changes and surplus figures from the 2024–25 and 2025–26 Accounts chapters, inflation from the 2025–26 Economic Review, FinTech initiatives from the Regulation/Supervision/Financial Stability chapter, a cross-year comparison, a misleading premise, and an out-of-corpus request. RBI provides the source chapters on its [2024–25](https://www.rbi.org.in/Scripts/AnnualReportPublications.aspx?Id=1442) and [2025–26](https://www.rbi.org.in/Scripts/AnnualReportPublications.aspx) Annual Report pages.
 
 - Precision@K = relevant retrieved passages in the first K results / K.
 - Recall@K = unique expected relevant pages retrieved / expected relevant pages.
 - MRR = reciprocal rank of the first relevant passage.
-- Source and page correctness compare returned references with the checked PDF and expected pages.
+- Source and page correctness compare returned references with the checked source/page pairs; the cross-year question requires evidence from both accounts chapters.
 - Unanswerable retrieval rate records empty retrievals for the out-of-corpus question.
 
 These measure retrieval only. Answer generation is not evaluated as an LLM benchmark. The existing empty-context abstention branch is tested deterministically without an API call. Citation provenance and claim support helpers use exact metadata and evidence text checks.
@@ -64,21 +64,21 @@ Run the full project suite:
 
 ## Actual run results
 
-Latest completed run: [Markdown report](../../experiments/evaluation/evaluation_20261217T031456266974Z.md) and [JSON report](../../experiments/evaluation/evaluation_20261217T031456266974Z.json). It completed all five suites offline using the cached MiniLM model; no live LLM calls were made.
+Latest completed run: [Markdown report](../../experiments/evaluation/evaluation_20261219T065400915244Z.md) and [JSON report](../../experiments/evaluation/evaluation_20261219T065400915244Z.json). It completed all five suites offline using the cached MiniLM model; no live LLM calls were made. The expanded corpus contains 477 chunks across four RBI chapters.
 
-- **RAG, K=5:** Precision@5 0.20, Recall@5 0.60, MRR 0.50, source-document accuracy 0.80, page-citation correctness 0.60, and empty retrieval for the single out-of-corpus question 1.00. Two answerable/misleading questions did not retrieve a labeled relevant page. These results expose a retrieval limitation; they should not be read as answer-generation metrics.
+- **RAG, K=5, 11 questions:** Precision@5 0.24, Recall@5 0.65, MRR 0.79, source-document accuracy 0.60, page-citation correctness 1.00, and empty retrieval for the single out-of-corpus question 1.00. This is a small manually labeled retrieval-only benchmark, not an answer-generation metric. The questions now include current-year facts and a cross-year comparison; relevance labels account for 2024–25 figures repeated in the 2025–26 Accounts chapter.
 - **SQL, 11 authored/mock cases:** validation 1.00, execution success 1.00, result equality against read-only reference execution 1.00, schema adherence 1.00, parameter handling 1.00; mocked provider failure was handled. These numbers do not measure live text-to-SQL model quality.
-- **Saved Isolation Forest, in-sample:** precision 0.0156, recall 1.00, F1 0.0308, ROC-AUC 0.9998, average precision 0.9677. Confusion matrix [TN, FP; FN, TP] = [[6799, 3151], [0, 50]]. On 10,000 rows, only 50 (0.5%) carry the synthetic anomaly label; the default flag threshold yields 3,151 false positives.
-- **Existing chronological holdout diagnostic:** 5,083 training rows and 4,917 test rows (2026 holdout, 25 positives): precision 0.0149, recall 1.00, F1 0.0294, ROC-AUC 0.9998, average precision 0.9629; confusion matrix [[3241, 1651], [0, 25]].
+- **Saved Isolation Forest, in-sample:** precision 0.86, recall 0.86, F1 0.86, ROC-AUC 0.9998, average precision 0.9677. Confusion matrix [TN, FP; FN, TP] = [[9943, 7], [7, 43]]. On 10,000 rows, 50 (0.5%) carry the synthetic anomaly label.
+- **Chronological holdout diagnostic:** 5,083 training rows and 4,917 test rows (2026 holdout, 25 positives): precision 0.8846, recall 0.92, F1 0.9020, ROC-AUC 0.9998, average precision 0.9629; confusion matrix [[4889, 3], [2, 23]]. The 0.005 default matches the synthetic injection rate; it is not validated for a different dataset.
 - **Threshold diagnostics on the saved model scores:** 99th percentile: precision 0.50, recall 1.00, F1 0.667; 99.5th: 0.86, 0.86, 0.86; 99.9th: 1.00, 0.20, 0.333. These are in-sample diagnostics, and thresholds were not persisted.
 - **Agent graph:** deterministic routing accuracy 1.00, graph response completion 1.00, verification output 1.00, and response structure 1.00 across five scenarios. The combined case selected document and SQL agents; a simulated component failure was recovered as partial completion.
 - **Safety:** four of four SQL attack cases were rejected before executor invocation. Prompt injection was identified as untrusted; fabricated citations and unsupported numbers were rejected; unsupported causal wording was flagged; empty-context abstention passed; and a synthetic sensitive marker was absent from structured log output.
 
-The database, four CSV files, saved model artifact, and Chroma collection content fingerprint were identical before and after the run. All observed numbers are included in the JSON report; do not infer performance from test pass rates alone.
+The database, four CSV files, saved model artifact, and Chroma collection content fingerprint were identical before and after the evaluation run. All observed numbers are included in the JSON report; do not infer performance from test pass rates alone.
 
 ## Limitations
 
-- Page-level relevance labels cover one short RBI report excerpt and a small question set; they are not a comprehensive relevance benchmark.
+- Page-level relevance labels cover four RBI Annual Report chapters and a small manually authored question set; they are not a comprehensive relevance benchmark.
 - SQL mock cases verify query safety and local execution only.
 - Synthetic transaction distribution and labels are artificial.
 - The agent tests use local deterministic doubles; no live API calls were made.

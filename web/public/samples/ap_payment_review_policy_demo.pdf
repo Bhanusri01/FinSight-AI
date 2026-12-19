@@ -1,0 +1,68 @@
+%PDF-1.3
+%‚„œ”
+1 0 obj
+<<
+/Producer (pypdf)
+/Title (Synthetic AP Review Policy Demo)
+/Author (FinSight AI Demo)
+>>
+endobj
+2 0 obj
+<<
+/Type /Pages
+/Count 1
+/Kids [ 4 0 R ]
+>>
+endobj
+3 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+>>
+endobj
+4 0 obj
+<<
+/Type /Page
+/Resources <<
+/Font <<
+/F1 5 0 R
+>>
+>>
+/MediaBox [ 0.0 0.0 612 792 ]
+/Parent 2 0 R
+/Contents 6 0 R
+>>
+endobj
+5 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica
+>>
+endobj
+6 0 obj
+<<
+/Length 851
+>>
+stream
+BT /F1 11 Tf 48 744 Td (SYNTHETIC AP REVIEW POLICY - DEMO ONLY) Tj 0 -18 Td (This invented example is not a real company policy or legal guidance.) Tj 0 -18 Td (Possible duplicate invoices:) Tj 0 -18 Td (When vendor, invoice number, invoice date, amount and currency match a prior paid) Tj 0 -18 Td (invoice, pause the candidate for human review. Compare the original invoice and) Tj 0 -18 Td (approval record before deciding whether the payments are legitimate installments) Tj 0 -18 Td (or a repeated payment. A system alert alone is not a fraud finding.) Tj 0 -18 Td (Unusual payment amounts:) Tj 0 -18 Td (When an amount differs substantially from the vendor payment history, verify the) Tj 0 -18 Td (invoice, contract terms and approval trail before release. Record the evidence and) Tj 0 -18 Td (the reviewer decision in the case history.) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000122 00000 n 
+0000000181 00000 n 
+0000000230 00000 n 
+0000000362 00000 n 
+0000000432 00000 n 
+trailer
+<<
+/Size 7
+/Root 3 0 R
+/Info 1 0 R
+>>
+startxref
+1334
+%%EOF

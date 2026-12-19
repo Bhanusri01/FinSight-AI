@@ -95,15 +95,14 @@ def deterministic_route(question: str) -> list[str]:
     doc = bool(re.search(r"\b(reports?|documents?|policy|rbi|annual reports?|according to|what does .* say|research)\b", text))
     anomaly = bool(re.search(r"\b(anomal|unusual|suspicious|outlier|fraud)\b", text))
     sql = bool(re.search(r"\b(transaction|vendor|payment|cash balance|cash flow|inflow|outflow|database|spend|paid|overdue)\b", text))
-    if doc and (sql or anomaly):
-        return [DOCUMENT, SQL] + ([ANOMALY] if anomaly else [])
-    if anomaly:
-        return [ANOMALY]
+    selected = []
     if doc:
-        return [DOCUMENT]
+        selected.append(DOCUMENT)
     if sql:
-        return [SQL]
-    return [DOCUMENT]
+        selected.append(SQL)
+    if anomaly:
+        selected.append(ANOMALY)
+    return selected or [DOCUMENT]
 
 
 def classify_question_detailed(question: str, provider: RouterProvider | None = None
